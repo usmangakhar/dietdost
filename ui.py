@@ -6,7 +6,9 @@ import streamlit as st
 STATUS_COLORS = {
     "Normal": "green",
     "Underweight": "orange", "Overweight": "orange", "Stunted": "orange",
-    "Very tall": "orange", "Above normal (check weight-for-height)": "orange",
+    "Very tall": "orange", "Above normal (see weight-for-height)": "orange",
+    "Wasted": "orange", "Possible risk of overweight": "orange",
+    "Severely wasted": "red", "Data error": "red",
     "Obese": "red", "Severely underweight": "red", "Severely stunted": "red",
 }
 
@@ -42,23 +44,27 @@ def result_card(label, value, unit="", status=None, hint="", accent="green"):
     </div>""", unsafe_allow_html=True)
 
 
-def feature_card(icon, title, text):
-    """Small card used on the Home page."""
-    st.markdown(f"""
-    <div class="feature-card">
-      <div class="f-icon">{icon}</div>
-      <h3>{title}</h3><p>{text}</p>
-    </div>""", unsafe_allow_html=True)
+def feature_card(icon, title, text, page):
+    """Home page card. The whole card is a link to `page` (see style.css)."""
+    with st.container(border=True, key=f"feat_{title.lower().replace(' ', '_')}"):
+        st.markdown(f"""
+        <div class="f-icon">{icon}</div>
+        <div class="f-title">{title}</div><p>{text}</p>""", unsafe_allow_html=True)
+        st.page_link(page, label="Open →")
 
 
-def bmi_bar(bmi):
-    """Coloured bar with a marker showing where the BMI falls (scale 15 to 40)."""
-    position = min(max((bmi - 15) / 25 * 100, 0), 100)   # turn BMI into 0-100 %
+def bmi_bar(bmi, cutoffs):
+    """Coloured bar (BMI 15 to 40) with a marker. cutoffs = [18.5, 23, 25] or [18.5, 25, 30]."""
+    def pos(value):                                  # BMI -> % along the bar
+        return min(max((value - 15) / 25 * 100, 0), 100)
+    a, b, c = (pos(x) for x in cutoffs)
     st.markdown(f"""
-    <div class="bmi-bar">
-      <div class="marker" style="left:{position}%"></div>
+    <div class="bmi-bar" style="background: linear-gradient(90deg,
+        #60a5fa 0%, #60a5fa {a}%, #22c55e {a}%, #22c55e {b}%,
+        #f97316 {b}%, #f97316 {c}%, #ef4444 {c}%, #ef4444 100%);">
+      <div class="marker" style="left:{pos(bmi)}%"></div>
     </div>
-    <div class="bmi-labels"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div>
+    <div class="bmi-labels"><span>15</span><span>{cutoffs[0]}</span><span>{cutoffs[1]}</span><span>{cutoffs[2]}</span><span>40</span></div>
     """, unsafe_allow_html=True)
 
 
@@ -69,7 +75,7 @@ def disclaimer():
 
 # Colour for each exchange group (same colours as the PDF)
 GROUP_CLASS = {"Milk": "blue", "Vegetable": "green", "Fruit": "orange",
-               "Starch": "amber", "Meat": "red", "Fat": "purple"}
+               "Starch": "amber", "Meat": "red", "Fat": "purple", "Sugar": "pink"}
 MEAL_ICONS = {"Breakfast": "🌅", "Mid-morning": "🍎", "Lunch": "🍛",
               "Evening snack": "☕", "Dinner": "🌙"}
 
@@ -98,7 +104,7 @@ def meal_card(meal, time, items):
     """One meal as a card. items = [{"count": 2, "group": "Starch", "example": "..."}]"""
     rows = "".join(
         f'<div class="meal-item"><span class="dot {GROUP_CLASS[it["group"]]}"></span>'
-        f'<b>{it["count"]} {it["group"]}</b><span class="ex">1 = {it["example"]}</span></div>'
+        f'<b>{it["count"]}&nbsp;{it["group"]}</b><span class="ex">{it["portion"]}</span></div>'
         for it in items)
     st.markdown(f"""
     <div class="meal-card">
@@ -106,6 +112,11 @@ def meal_card(meal, time, items):
         <div><div class="meal-name">{meal}</div><div class="meal-time">{time}</div></div></div>
       {rows}
     </div>""", unsafe_allow_html=True)
+
+
+def details_summary(weight, height, age, gender):
+    """One line that says which values the page is using."""
+    return f"👤 {weight:g} kg · {height:g} cm · {age} years · {gender}"
 
 
 def sidebar_footer():

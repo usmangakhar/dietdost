@@ -4,7 +4,7 @@ import os
 from datetime import date
 from fpdf import FPDF
 from fpdf.fonts import FontFace
-from diet_chart import MEAL_TIMES
+from diet_chart import MEAL_TIMES, item_text
 
 FONT_DIR = os.path.join(os.path.dirname(__file__), "fonts")
 
@@ -21,6 +21,7 @@ TEXT = (15, 23, 42)
 GROUP_COLORS = {
     "Milk": (59, 130, 246), "Vegetable": (34, 197, 94), "Fruit": (249, 115, 22),
     "Starch": (202, 138, 4), "Meat": (239, 68, 68), "Fat": (168, 85, 247),
+    "Sugar": (219, 39, 119),
 }
 
 
@@ -99,7 +100,7 @@ def patient_card(pdf, person, plan):
         pdf.set_text_color(*GREY)
         pdf.cell(55, 4, label.upper())
         pdf.set_xy(x, row_y + 4)
-        pdf.set_font("Inter", "B", 10)
+        pdf.set_font("Inter", "B", 10 if len(str(value)) <= 22 else 8.5)   # long text smaller
         pdf.set_text_color(*TEXT)
         pdf.cell(55, 5, str(value))
     pdf.set_y(y + height + 4)
@@ -138,15 +139,16 @@ def exchange_chips(pdf, exchanges):
     """Coloured pills like '2  Milk' for each exchange group."""
     y = pdf.get_y()
     x = 15
+    width = min(28, (180 - 2 * (len(exchanges) - 1)) / len(exchanges))   # fit on one line
     for group, n in exchanges.items():
         color = GROUP_COLORS[group]
         pdf.set_fill_color(*tint(color))
-        pdf.rect(x, y, 28, 9, style="F", round_corners=True, corner_radius=4.5)
+        pdf.rect(x, y, width, 9, style="F", round_corners=True, corner_radius=4.5)
         pdf.set_xy(x, y + 2)
         pdf.set_font("Inter", "B", 9)
         pdf.set_text_color(*color)
-        pdf.cell(28, 5, f"{n}  {group}", align="C")
-        x += 30
+        pdf.cell(width, 5, f"{n}  {group}", align="C")
+        x += width + 2
     pdf.set_y(y + 13)
 
 
@@ -171,11 +173,11 @@ def draw_day(pdf, day, chart):
                    headings_style=heading, cell_fill_color=GREY_LIGHT,
                    cell_fill_mode="ROWS", borders_layout="HORIZONTAL_LINES",
                    text_align=("LEFT", "LEFT", "LEFT")) as table:
-        table.row(["Time", "Meal", "What to eat (exchanges and examples)"])
+        table.row(["Time", "Meal", "What to eat (exchanges and portions)"])
         for meal, items in chart.items():
             if not items:
                 continue
-            lines = "\n".join(f"{it['count']} {it['group']}  -  1 = {it['example']}" for it in items)
+            lines = "\n".join(item_text(it) for it in items)
             row = table.row()
             row.cell(MEAL_TIMES[meal])
             row.cell(meal, style=FontFace(emphasis="BOLD"))

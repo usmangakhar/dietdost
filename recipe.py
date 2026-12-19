@@ -1,6 +1,6 @@
 # recipe.py
 # Recipe analyzer: add up the nutrients of all ingredients. Logic only, no Streamlit.
-from foods import search_foods, nutrients_for, NUTRIENTS
+from foods import search_foods, nutrients_for, food_label, NUTRIENTS
 
 
 def find_food(display_name):
@@ -11,29 +11,42 @@ def find_food(display_name):
     return None
 
 
-def food_label(food):
-    """The name we show in dropdowns."""
-    return f"{food['name_en']} ({food['name_roman']})"
+MAX_GRAMS = 5000
 
 
 def analyze_recipe(ingredients, servings=1):
     """ingredients = list of (display_name, grams).
-    Returns totals for the whole recipe and for one serving."""
+    Returns totals for the whole recipe and for one serving, plus a list of rows we skipped."""
+    if servings is None or servings < 1 or servings != int(servings):
+        raise ValueError("Servings must be a whole number, 1 or more.")
     total = {n: 0 for n in NUTRIENTS}
     total_grams = 0
-    for name, grams in ingredients:
-        food = find_food(name)
-        if food is None or not grams:
-            continue                      # skip empty or unknown rows
+    skipped = []
+    for row_number, (name, grams) in enumerate(ingredients, start=1):
+        food = find_food(name) if name else None
+        if food is None:
+            skipped.append(f"Row {row_number}: no food chosen.")
+            continue
+        if grams is None or grams != grams:          # empty cell (None or NaN)
+            skipped.append(f"Row {row_number} ({name}): grams are missing.")
+            continue
+        if grams <= 0:
+            skipped.append(f"Row {row_number} ({name}): grams must be more than 0.")
+            continue
+        if grams > MAX_GRAMS:
+            skipped.append(f"Row {row_number} ({name}): {grams:g} g is too much (max {MAX_GRAMS} g).")
+            continue
         values = nutrients_for(food, grams)
         for n in NUTRIENTS:
             total[n] += values[n]
         total_grams += grams
 
     total = {n: round(v, 1) for n, v in total.items()}
+    total["kcal"] = round(total["kcal"])
     per_serving = {n: round(v / servings, 1) for n, v in total.items()}
-    return {"total": total, "per_serving": per_serving,
-            "total_grams": total_grams, "energy_split": energy_split(total)}
+    per_serving["kcal"] = round(per_serving["kcal"])
+    return {"total": total, "per_serving": per_serving, "total_grams": round(total_grams),
+            "energy_split": energy_split(total), "skipped": skipped}
 
 
 def energy_split(values):

@@ -8,7 +8,7 @@ Samosa (potato fried),Samosa,Snacks,300,5,32,17,2.5
 Red lentils (cooked),Daal masoor,Pulses,116,9,20,0.4,8
 Chickpeas (cooked),Chanay,Pulses,164,8.9,27,2.6,7.6
 Chicken breast (cooked),Murgh,Meat,165,31,0,3.6,0
-Beef (cooked lean),Gosht,Meat,250,26,0,15,0
+Beef (cooked),Gaye ka gosht,Meat,250,26,0,15,0
 Mutton (cooked),Bakra gosht,Meat,250,25,0,16.5,0
 Egg (boiled),Anda,Eggs,155,13,1.1,11,0
 Milk (whole),Doodh,Dairy,61,3.2,4.8,3.3,0
@@ -38,7 +38,7 @@ Fish (cooked),Machli,Meat,130,22,0,4.5,0
 Pakora (fried),Pakora,Snacks,280,7,25,17,4
 Jalebi,Jalebi,Sweets,400,2,60,17,0.5
 Rice pudding,Kheer,Sweets,140,4,21,4.5,0.2
-Cottage cheese,Paneer,Dairy,265,18,3,21,0
+Paneer (Indian fresh cheese),Paneer,Dairy,265,18,3,21,0
 Peanuts,Moongphali,Nuts,567,26,16,49,8.5
 Almonds,Badam,Nuts,579,21,22,50,12.5
 Cauliflower (cooked),Gobhi,Vegetables,23,1.8,4.1,0.5,2.3

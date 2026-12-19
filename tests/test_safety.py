@@ -1,0 +1,245 @@
+# tests/test_safety.py
+# Automated checks for the safety rules, so old bugs cannot come back.
+# Run with:  pytest
+import os
+import sys
+
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))   # import from the project folder
+
+from calculators import (check_body, calculate_bmi, bmi_category, calculate_bmr, calculate_ibw,
+                         healthy_weight_range, protein_groups_for, calculate_protein)
+from diet_chart import (make_diet_plan, conditions_for, allowed_goals, DISEASES, EXAMPLES,
+                        item_text, format_amount)
+from growth import child_zscore, weight_for_height_zscore, is_implausible, weight_status
+from foods import search_foods, food_label, nutrients_for
+from recipe import analyze_recipe
+
+KIDNEY = "Kidney disease (not on dialysis)"
+PREGNANCY = "Pregnancy (2nd/3rd trimester)"
+
+
+# ---------- Critical 1 and 2: kidney diet ----------
+def test_kidney_chart_has_no_foods_from_its_avoid_list():
+    plan = make_diet_plan(2000, "Keep weight", KIDNEY, days=7, weight_kg=70)
+    avoid = DISEASES[KIDNEY]["avoid"]
+    for chart in plan["days"].values():
+        for items in chart.values():
+            for item in items:
+                text = item["portion"].lower()
+                assert not any(word in text for word in avoid), text
+
+
+@pytest.mark.parametrize("weight", [45, 60, 70, 90, 110])
+def test_kidney_protein_is_0_6_to_0_8_g_per_kg(weight):
+    plan = make_diet_plan(2000, "Keep weight", KIDNEY, weight_kg=weight)
+    assert 0.6 <= plan["grams"]["protein"] / weight <= 0.8          # target
+    assert 0.6 <= plan["totals"]["protein"] / weight <= 0.8         # what the chart gives
+
+
+def test_kidney_at_least_half_protein_is_high_quality():
+    plan = make_diet_plan(2000, "Keep weight", KIDNEY, weight_kg=70)
+    ex = plan["exchanges"]
+    high_quality = ex["Milk"] * 8 + ex["Meat"] * 7
+    assert ex["Meat"] >= 1
+    assert high_quality >= plan["totals"]["protein"] / 2
+
+
+def test_kidney_needs_body_weight():
+    with pytest.raises(ValueError):
+        make_diet_plan(2000, "Keep weight", KIDNEY)
+
+
+# ---------- Critical 3 and 4: pregnancy and groups must fit the person ----------
+def test_no_weight_loss_or_gain_in_pregnancy():
+    assert allowed_goals(PREGNANCY) == ["Keep weight"]
+    with pytest.raises(ValueError):
+        make_diet_plan(2000, "Lose weight", PREGNANCY, gender="Female", age=28)
+
+
+def test_pregnancy_only_for_women_18_to_50():
+    assert PREGNANCY not in conditions_for("Male", 30)
+    assert PREGNANCY not in conditions_for("Female", 55)
+    assert PREGNANCY in conditions_for("Female", 28)
+    with pytest.raises(ValueError):
+        make_diet_plan(2000, "Keep weight", PREGNANCY, gender="Male", age=30)
+
+
+def test_protein_groups_fit_age_and_gender():
+    assert "Pregnancy" not in protein_groups_for("Male", 30)
+    assert "Elderly (65+)" not in protein_groups_for("Female", 25)
+    assert "Elderly (65+)" in protein_groups_for("Male", 70)
+    with pytest.raises(ValueError):
+        calculate_protein(60, "Pregnancy", "Male", 30)
+    with pytest.raises(ValueError):
+        calculate_protein(60, "Elderly (65+)", "Female", 25)
+
+
+# ---------- Critical 5: adult formulas only for adults ----------
+def test_adult_tools_refuse_children():
+    with pytest.raises(ValueError):
+        calculate_bmr(40, 150, 12, "Male")
+    assert check_body(40, 150, age=12)          # a problem is reported
+
+
+# ---------- High 6 and 7: impossible values ----------
+@pytest.mark.parametrize("weight,height", [(300, 50), (1, 250), (60, 30), (500, 170)])
+def test_impossible_adult_values_are_flagged(weight, height):
+    assert check_body(weight, height)
+
+
+def test_normal_adult_values_pass():
+    assert check_body(60, 165, 25) == []
+
+
+def test_impossible_child_values_are_flagged():
+    z = child_zscore("weight", "Male", 12, 40)
+    assert is_implausible("weight", z)
+    assert not is_implausible("weight", child_zscore("weight", "Male", 12, 9.6))
+
+
+# ---------- High 8: WHO adjustment beyond +/-3 ----------
+def test_who_adjusted_zscore_below_minus_3():
+    z = child_zscore("weight", "Male", 12, 6.5)
+    assert -3.56 <= z <= -3.50          # WHO method gives about -3.53 (plain LMS gave -3.57)
+
+
+def test_who_median_gives_zero():
+    assert child_zscore("weight", "Male", 12, 9.6489) == 0.0
+
+
+# ---------- High 9: weight-for-height exists ----------
+def test_weight_for_height_tool():
+    assert weight_for_height_zscore("Male", 12, 75, 9.5) is not None
+    assert "weight-for-height" in weight_status(2.5)
+
+
+# ---------- High 10: South Asian BMI cut-offs are the default ----------
+def test_south_asian_bmi_is_default():
+    assert bmi_category(23.5) == "Overweight"
+    assert bmi_category(25.5) == "Obese"
+    assert bmi_category(23.5, "International (WHO)") == "Normal"
+
+
+# ---------- High 11: ideal weight under 5 feet ----------
+def test_ibw_not_given_under_152_cm():
+    assert calculate_ibw(140, "Female") is None
+    low, high = healthy_weight_range(140)
+    assert low < high and 18.5 <= low / 1.4 ** 2 <= 23
+
+
+# ---------- Medium 16: spellings ----------
+@pytest.mark.parametrize("query,expected", [("dal", "Daal masoor"), ("daal", "Daal masoor"),
+                                            ("aaloo", "Aloo"), ("anday", "Anda"), ("chiken", "Murgh")])
+def test_food_search_spellings(query, expected):
+    names = [f["name_roman"] for f in search_foods(query)]
+    assert expected in names
+
+
+def test_egg_does_not_match_pomegranate():
+    assert [f["name_roman"] for f in search_foods("egg")] == ["Anda"]
+
+
+# ---------- Medium 17: portions are clear ----------
+def test_portion_text_multiplies_amount():
+    plan = make_diet_plan(2000, "Keep weight", "Healthy adult")
+    for items in plan["days"][1].values():
+        for item in items:
+            assert "1 =" not in item_text(item)
+            assert item_text(item).startswith(f"{item['count']} {item['group']}: eat ")
+    assert format_amount(4 / 3) == "1 1/3"
+
+
+# ---------- Medium 18: recipe reports bad rows ----------
+def test_recipe_reports_skipped_rows():
+    result = analyze_recipe([("Paratha", 100), ("Paratha", None), ("Paratha", 0), (None, 50)])
+    assert len(result["skipped"]) == 3
+    assert result["total_grams"] == 100
+
+
+# ---------- Low 20: data and labels ----------
+def test_labels_and_rounding():
+    paratha = search_foods("paratha")[0]
+    assert food_label(paratha) == "Paratha"
+    assert isinstance(nutrients_for(paratha, 80)["kcal"], int)
+    names = [f["name_en"] for f in search_foods("")]
+    assert "Cottage cheese" not in names
+    assert not any("lean" in n.lower() for n in names)
+
+
+# ---------- New 21: no negative or silly results ----------
+def test_tiny_person_is_blocked_before_any_calculation():
+    assert check_body(1, 50, 100)                       # the person from issue 21
+
+
+def test_bmr_never_negative():
+    with pytest.raises(ValueError):
+        calculate_bmr(1, 50, 100, "Female")
+
+
+# ---------- New 22: diet chart says when it changes the calories ----------
+def test_minimum_calories_is_explained_and_reached():
+    plan = make_diet_plan(600, "Keep weight", "Healthy adult")
+    assert plan["kcal"] == 1200
+    assert plan["warnings"]                              # it tells the user
+    assert plan["totals"]["kcal"] >= 1200                # and really gives at least 1200
+
+
+# ---------- New 23: very large needs ----------
+def test_large_needs_are_capped_and_balanced():
+    plan = make_diet_plan(5400, "Keep weight", "Healthy adult")
+    assert plan["kcal"] == 4000 and plan["warnings"]
+    ex = plan["exchanges"]
+    assert ex["Vegetable"] > 4 and ex["Fruit"] > 3 and ex["Milk"] > 2   # not only roti grows
+
+
+@pytest.mark.parametrize("tdee", [1300, 1800, 2400, 3200, 4000])
+def test_chart_is_close_to_target(tdee):
+    plan = make_diet_plan(tdee, "Keep weight", "Healthy adult")
+    assert abs(plan["totals"]["kcal"] - plan["kcal"]) <= 100
+
+
+# ---------- New 24: child values that do not fit the age ----------
+from growth import check_child
+
+
+def test_child_values_out_of_range():
+    assert check_child(61, 10, 80)
+    assert check_child(12, 0.1, 80)
+    assert check_child(12.5, 10, 80)          # months must be whole
+    assert check_child(12, 9.5, 75) == []
+
+
+@pytest.mark.parametrize("age,weight,height", [(0, 9.5, 75), (60, 1, 110)])
+def test_child_mismatch_is_flagged(age, weight, height):
+    wz = child_zscore("weight", "Male", age, weight)
+    hz = child_zscore("height", "Male", age, height)
+    assert is_implausible("weight", wz) or is_implausible("height", hz)
+
+
+def test_newborn_is_about_zero():
+    assert abs(child_zscore("weight", "Male", 0, 3.3)) < 0.2
+    assert abs(child_zscore("height", "Male", 0, 49.9)) < 0.2
+
+
+# ---------- New 26: symbols are not wildcards ----------
+@pytest.mark.parametrize("query", ["%", "_", "a%e", "ch_cken", "'; DROP TABLE foods;--"])
+def test_symbols_are_not_wildcards(query):
+    assert search_foods(query) == []
+
+
+def test_empty_search_lists_all_foods():
+    assert len(search_foods("")) > 50
+
+
+# ---------- New 27: nothing is changed or ignored silently ----------
+def test_recipe_too_many_grams_is_reported():
+    result = analyze_recipe([("Paratha", 999_999_999)])
+    assert result["skipped"] and result["total_grams"] == 0
+
+
+@pytest.mark.parametrize("servings", [0, -1, 1.5])
+def test_recipe_bad_servings(servings):
+    with pytest.raises(ValueError):
+        analyze_recipe([("Paratha", 100)], servings)

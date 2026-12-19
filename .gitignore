@@ -6,3 +6,4 @@ __pycache__/
 
 # Built from foods.csv by build_db.py
 data/dietdost.db
+.pytest_cache/

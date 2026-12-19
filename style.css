@@ -20,17 +20,14 @@ footer { visibility: hidden; }
 /* Text inside the white input boxes must be dark */
 [data-testid="stSidebar"] input,
 [data-testid="stSidebar"] [data-testid="stNumberInput"] button * { color: #0f172a !important; }
-.logo { font-size: 1.6rem; font-weight: 800; margin-bottom: 0; }
-.logo-sub { font-size: 0.8rem; opacity: 0.7; margin-bottom: 1.2rem; }
 /* Menu items look like buttons */
-/* .st-key-menu = the container we named "menu" in app.py */
-.st-key-menu [role="radiogroup"] label {
-  padding: 0.55rem 0.8rem; border-radius: 10px; margin-bottom: 4px; width: 100%;
-  transition: background 0.2s;
+/* Built-in page menu (st.navigation) */
+[data-testid="stSidebarNav"] a { border-radius: 10px; padding: 0.45rem 0.8rem; margin-bottom: 2px; }
+[data-testid="stSidebarNav"] a:hover { background: rgba(255,255,255,0.08); }
+[data-testid="stSidebarNav"] a[aria-current="page"] {
+  background: rgba(255,255,255,0.16); box-shadow: inset 3px 0 0 #4ade80; font-weight: 700;
 }
-.st-key-menu [role="radiogroup"] label:hover { background: rgba(255,255,255,0.08); }
-.st-key-menu [role="radiogroup"] label:has(input:checked) { background: rgba(255,255,255,0.16); }
-.st-key-menu [data-testid="stRadioOption"] > div > div:first-child { display: none; } /* hide radio dots */
+[data-testid="stSidebarNav"] span { color: #e8f5e9 !important; }
 
 /* ---------- Page header ---------- */
 .page-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
@@ -66,7 +63,7 @@ footer { visibility: hidden; }
 .hero-chip b { font-size: 1rem; }
 
 /* ---------- Cards ---------- */
-.result-card, .feature-card {
+.result-card {
   background: white; border-radius: 18px; padding: 1.3rem 1.5rem;
   border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
   margin-bottom: 1rem;
@@ -83,17 +80,26 @@ footer { visibility: hidden; }
 
 .result-card .label { color: #64748b; font-size: 0.85rem; font-weight: 600;
                       text-transform: uppercase; letter-spacing: 0.04em; }
-.result-card .value { font-size: 2.4rem; font-weight: 800; color: #0f172a; line-height: 1.2; }
+.result-card .value { font-size: clamp(1.5rem, 2.4vw, 2.4rem); font-weight: 800; color: #0f172a;
+                      line-height: 1.2; white-space: nowrap; }
 .result-card .unit  { font-size: 1rem; font-weight: 500; color: #64748b; }
 .result-card .hint  { color: #94a3b8; font-size: 0.8rem; margin-top: 0.4rem; }
 
-.feature-card { animation: fadeUp 0.4s ease both; min-height: 170px; transition: transform 0.2s, box-shadow 0.2s; }
-.feature-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(15,23,42,0.08); }
-.feature-card .f-icon { font-size: 1.6rem; width: 52px; height: 52px; border-radius: 14px;
-                        display: flex; align-items: center; justify-content: center;
-                        background: linear-gradient(135deg, #dcfce7, #bbf7d0); }
-.feature-card h3 { font-size: 1.05rem; margin: 0.5rem 0 0.2rem; padding: 0; color: #0f3d2e; }
-.feature-card p  { color: #64748b; font-size: 0.9rem; margin: 0; }
+/* Home cards: the whole card is clickable (the "Open" link covers it) */
+[class*="st-key-feat_"] {
+  background: white; border-radius: 18px !important; position: relative;
+  transition: transform 0.2s, box-shadow 0.2s; animation: fadeUp 0.4s ease both;
+}
+[class*="st-key-feat_"]:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(15,23,42,0.10); }
+[class*="st-key-feat_"] * { position: static !important; }   /* so the link below can cover the card */
+[class*="st-key-feat_"] [data-testid="stPageLink"] a::after { content: ""; position: absolute; inset: 0; }
+[class*="st-key-feat_"] [data-testid="stPageLink"] a { padding: 0; }
+[class*="st-key-feat_"] [data-testid="stPageLink"] p { color: #16a34a; font-weight: 700; }
+.f-icon { font-size: 1.6rem; width: 52px; height: 52px; border-radius: 14px;
+          display: flex; align-items: center; justify-content: center;
+          background: linear-gradient(135deg, #dcfce7, #bbf7d0); }
+[class*="st-key-feat_"] .f-title { font-size: 1.05rem; font-weight: 700; margin: 0.6rem 0 0.2rem; color: #0f3d2e; }
+[class*="st-key-feat_"] p  { color: #64748b; font-size: 0.9rem; margin: 0; }
 
 /* Input box with a border (st.container(border=True)) */
 [data-testid="stVerticalBlockBorderWrapper"] {
@@ -143,7 +149,6 @@ footer { visibility: hidden; }
   .hero { padding: 1.5rem; }
   .hero h1 { font-size: 1.8rem; }
   .result-card .value { font-size: 2rem; }
-  .feature-card { min-height: auto; }
   .hero h1 { font-size: 1.9rem; }
 }
 
@@ -175,10 +180,6 @@ footer { visibility: hidden; }
 [data-testid="stExpander"] summary { font-weight: 700; color: #0f3d2e; }
 [data-testid="stDataFrame"], [data-testid="stDataEditor"] { border-radius: 14px; overflow: hidden; }
 
-/* ---------- Sidebar: active menu item gets a bright left bar ---------- */
-.st-key-menu [role="radiogroup"] label:has(input:checked) {
-  box-shadow: inset 3px 0 0 #4ade80; font-weight: 700;
-}
 .side-foot { font-size: 0.75rem; opacity: 0.6; text-align: center; margin-top: 2rem; }
 
 /* ---------- Exchange pills (diet chart) ---------- */
@@ -192,6 +193,7 @@ footer { visibility: hidden; }
 .pill.amber  { background: #fef9c3; color: #a16207; }
 .pill.red    { background: #fee2e2; color: #b91c1c; }
 .pill.purple { background: #f3e8ff; color: #7e22ce; }
+.pill.pink   { background: #fce7f3; color: #be185d; }
 
 /* ---------- Meal cards (diet chart) ---------- */
 .meal-card { background: white; border: 1px solid #e2e8f0; border-radius: 18px; padding: 1rem 1.2rem;
@@ -201,9 +203,10 @@ footer { visibility: hidden; }
              display: flex; align-items: center; justify-content: center; }
 .meal-name { font-weight: 700; color: #0f3d2e; }
 .meal-time { font-size: 0.8rem; color: #94a3b8; }
+.meal-item b { white-space: nowrap; }
 .meal-item { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.3rem 0; font-size: 0.9rem;
              border-top: 1px dashed #f1f5f9; }
 .meal-item .ex { color: #64748b; }
 .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 .dot.blue { background: #3b82f6; } .dot.green { background: #22c55e; } .dot.orange { background: #f97316; }
-.dot.amber { background: #eab308; } .dot.red { background: #ef4444; } .dot.purple { background: #a855f7; }
+.dot.pink { background: #db2777; } .dot.amber { background: #eab308; } .dot.red { background: #ef4444; } .dot.purple { background: #a855f7; }
