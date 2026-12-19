@@ -1,8 +1,8 @@
 # Theme colors for the whole app (Streamlit reads this file by itself)
 [theme]
 base = "light"
-primaryColor = "#2e7d32"            # buttons, sliders, active tab
-backgroundColor = "#f7faf7"         # page background
-secondaryBackgroundColor = "#e8f5e9" # input boxes
-textColor = "#1b1b1b"
+primaryColor = "#16a34a"              # buttons, sliders, selected items
+backgroundColor = "#f8fafc"           # page background (soft grey)
+secondaryBackgroundColor = "#f1f5f9"  # input boxes
+textColor = "#0f172a"
 font = "sans serif"

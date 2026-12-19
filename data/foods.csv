@@ -1,0 +1,55 @@
+name_en,name_roman,category,kcal,protein_g,carbs_g,fat_g,fiber_g
+Chapati (whole wheat roti),Roti,Grains,264,9,52,2.5,6
+Naan,Naan,Grains,290,9,50,6,2
+Paratha,Paratha,Grains,326,6.5,45,13,4
+White rice (boiled),Chawal,Grains,130,2.7,28,0.3,0.4
+Chicken biryani,Biryani,Mixed dishes,170,8,20,6.5,1
+Samosa (potato fried),Samosa,Snacks,300,5,32,17,2.5
+Red lentils (cooked),Daal masoor,Pulses,116,9,20,0.4,8
+Chickpeas (cooked),Chanay,Pulses,164,8.9,27,2.6,7.6
+Chicken breast (cooked),Murgh,Meat,165,31,0,3.6,0
+Beef (cooked lean),Gosht,Meat,250,26,0,15,0
+Mutton (cooked),Bakra gosht,Meat,250,25,0,16.5,0
+Egg (boiled),Anda,Eggs,155,13,1.1,11,0
+Milk (whole),Doodh,Dairy,61,3.2,4.8,3.3,0
+Yogurt (whole milk),Dahi,Dairy,61,3.5,4.7,3.3,0
+Potato (boiled),Aloo,Vegetables,87,1.9,20,0.1,1.8
+Spinach (cooked),Palak,Vegetables,23,3,3.8,0.3,2.4
+Okra (cooked),Bhindi,Vegetables,22,1.9,4.5,0.2,2.5
+Banana,Kela,Fruits,89,1.1,23,0.3,2.6
+Apple,Saib,Fruits,52,0.3,14,0.2,2.4
+Mango,Aam,Fruits,60,0.8,15,0.4,1.6
+Guava,Amrood,Fruits,68,2.6,14,1,5.4
+Orange (kinnow),Kinnow,Fruits,47,0.9,12,0.1,2.4
+Dates,Khajoor,Fruits,277,1.8,75,0.2,6.7
+Ghee,Ghee,Fats and sugar,876,0,0,99.5,0
+Sugar,Cheeni,Fats and sugar,387,0,100,0,0
+Tea (with milk and sugar),Chai,Drinks,42,1.2,7,1,0
+Sweet lassi,Lassi,Drinks,75,2.5,12,2,0
+Haleem,Haleem,Mixed dishes,150,9,15,6,3
+Nihari,Nihari,Mixed dishes,180,14,4,12,0.5
+Chicken karahi,Karahi,Mixed dishes,190,17,4,12,1
+Potato meat curry,Aloo gosht,Mixed dishes,140,9,8,8,1
+Split chickpea lentils (cooked),Daal chana,Pulses,150,9,24,2,6
+Black gram lentils (cooked),Daal mash,Pulses,105,7.5,18,0.6,6
+Mung lentils (cooked),Daal moong,Pulses,105,7,19,0.4,7.6
+Kidney beans (cooked),Lobia rajma,Pulses,127,8.7,22.8,0.5,6.4
+Fish (cooked),Machli,Meat,130,22,0,4.5,0
+Pakora (fried),Pakora,Snacks,280,7,25,17,4
+Jalebi,Jalebi,Sweets,400,2,60,17,0.5
+Rice pudding,Kheer,Sweets,140,4,21,4.5,0.2
+Cottage cheese,Paneer,Dairy,265,18,3,21,0
+Peanuts,Moongphali,Nuts,567,26,16,49,8.5
+Almonds,Badam,Nuts,579,21,22,50,12.5
+Cauliflower (cooked),Gobhi,Vegetables,23,1.8,4.1,0.5,2.3
+Peas (cooked),Matar,Vegetables,84,5.4,15.6,0.2,5.5
+Carrot (raw),Gajar,Vegetables,41,0.9,9.6,0.2,2.8
+Tomato,Tamatar,Vegetables,18,0.9,3.9,0.2,1.2
+Cucumber,Kheera,Vegetables,15,0.7,3.6,0.1,0.5
+Onion,Pyaz,Vegetables,40,1.1,9.3,0.1,1.7
+Watermelon,Tarbooz,Fruits,30,0.6,7.6,0.2,0.4
+Pomegranate,Anaar,Fruits,83,1.7,18.7,1.2,4
+Cooking oil,Tail,Fats and sugar,884,0,0,100,0
+Honey,Shehad,Fats and sugar,304,0.3,82,0,0.2
+Oats (dry),Jai,Grains,389,16.9,66,6.9,10.6
+Brown rice (boiled),Brown chawal,Grains,123,2.7,25.6,1,1.6
