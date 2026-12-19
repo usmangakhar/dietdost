@@ -1,15 +1,20 @@
 # app.py
 # UI only. Math lives in calculators.py and growth.py. Look lives in ui.py and style.css.
+import os
 import streamlit as st
 from calculators import calculate_bmi, bmi_category
 from calculators import calculate_bmr, calculate_tdee, ACTIVITY_LEVELS
 from calculators import calculate_ibw, calculate_protein, PROTEIN_NEEDS
 from growth import child_zscore, weight_status, height_status
 from foods import search_foods, nutrients_for, get_categories
+from recipe import analyze_recipe, food_label
+from diet_chart import make_diet_plan, DISEASES, GOALS
+from pdf_export import make_diet_pdf
 from ui import load_css, page_header, result_card, feature_card, bmi_bar, disclaimer
 
 st.set_page_config(page_title="DietDost", page_icon="🥗", layout="wide")
-load_css("style.css")
+# Find style.css next to this file (works on any computer or server)
+load_css(os.path.join(os.path.dirname(__file__), "style.css"))
 
 # ================= SIDEBAR: logo, menu, your details =================
 with st.sidebar:
@@ -20,7 +25,7 @@ with st.sidebar:
     menu = st.container(key="menu")   # a name, so style.css can style the menu
     page = menu.radio("Menu", ["🏠 Home", "⚖️ BMI", "🔥 Calories (BMR & TDEE)",
                              "🎯 Ideal Weight", "🥚 Protein", "👶 Child Growth",
-                             "🍛 Food Database"],
+                             "🍛 Food Database", "🧾 Recipe Analyzer", "📋 Diet Chart"],
                     label_visibility="collapsed")
 
     st.divider()
@@ -38,15 +43,22 @@ if page == "🏠 Home":
       <p>Your nutrition study helper. Pick a tool from the menu (on phone, tap » at the top left).</p>
     </div>""", unsafe_allow_html=True)
 
-    # Two rows of 3 cards (on phone they stack in this same order)
-    row1 = st.columns(3)
-    with row1[0]: feature_card("⚖️", "BMI", "Check body mass index with a colour scale.")
-    with row1[1]: feature_card("🔥", "Calories", "BMR and TDEE with two formulas.")
-    with row1[2]: feature_card("🎯", "Ideal Weight", "Devine and Hamwi formulas.")
-    row2 = st.columns(3)
-    with row2[0]: feature_card("🥚", "Protein", "Daily protein need for each group.")
-    with row2[1]: feature_card("👶", "Child Growth", "WHO z-scores for children 0 to 5 years.")
-    with row2[2]: feature_card("🍛", "Food Database", "Search Pakistani foods in English or Roman Urdu.")
+    # All tools as cards, 3 per row (on phone they stack)
+    cards = [
+        ("⚖️", "BMI", "Check body mass index with a colour scale."),
+        ("🔥", "Calories", "BMR and TDEE with two formulas."),
+        ("🎯", "Ideal Weight", "Devine and Hamwi formulas."),
+        ("🥚", "Protein", "Daily protein need for each group."),
+        ("👶", "Child Growth", "WHO z-scores for children 0 to 5 years."),
+        ("🍛", "Food Database", "Search Pakistani foods in English or Roman Urdu."),
+        ("🧾", "Recipe Analyzer", "Add ingredients, get calories per serving."),
+        ("📋", "Diet Chart", "Exchange-list diet chart by disease, with PDF."),
+    ]
+    for start in range(0, len(cards), 3):
+        cols = st.columns(3)
+        for col, card in zip(cols, cards[start:start + 3]):
+            with col:
+                feature_card(*card)
 
 elif page == "⚖️ BMI":
     page_header("⚖️", "BMI Calculator", "Body Mass Index from your weight and height")
@@ -159,6 +171,92 @@ elif page == "🍛 Food Database":
         with c2: result_card("Protein", n["protein_g"], "g")
         with c3: result_card("Carbs", n["carbs_g"], "g")
         with c4: result_card("Fat", n["fat_g"], "g", hint=f"Fibre: {n['fiber_g']} g")
+
+elif page == "🧾 Recipe Analyzer":
+    page_header("🧾", "Recipe Analyzer", "Add the ingredients of a recipe to see its nutrients")
+    all_names = [food_label(f) for f in search_foods("")]
+
+    with st.container(border=True):
+        st.markdown("**Ingredients** (click a cell to change it, use + at the bottom to add a row)")
+        # A starting recipe the user can edit: simple chicken pulao
+        start_rows = [
+            {"Food": "Chicken breast (cooked) (Murgh)", "Grams": 250},
+            {"Food": "White rice (boiled) (Chawal)", "Grams": 400},
+            {"Food": "Onion (Pyaz)", "Grams": 50},
+            {"Food": "Cooking oil (Tail)", "Grams": 20},
+        ]
+        rows = st.data_editor(
+            start_rows, num_rows="dynamic", hide_index=True, width="stretch",
+            column_config={
+                "Food": st.column_config.SelectboxColumn("Food", options=all_names, required=True),
+                "Grams": st.column_config.NumberColumn("Grams", min_value=1, max_value=5000, step=10),
+            })
+        servings = st.number_input("Number of servings", min_value=1, max_value=50, value=4)
+
+    ingredients = [(r["Food"], r["Grams"]) for r in rows if r.get("Food")]
+    result = analyze_recipe(ingredients, servings)
+    total, one = result["total"], result["per_serving"]
+
+    st.markdown(f"#### Per serving (1 of {servings})")
+    c1, c2, c3, c4 = st.columns(4)
+    with c1: result_card("Energy", one["kcal"], "kcal")
+    with c2: result_card("Protein", one["protein_g"], "g")
+    with c3: result_card("Carbs", one["carbs_g"], "g")
+    with c4: result_card("Fat", one["fat_g"], "g", hint=f"Fibre: {one['fiber_g']} g")
+
+    split = result["energy_split"]
+    st.caption(f"Whole recipe: {total['kcal']} kcal from {result['total_grams']} g of food. "
+               f"Energy from carbs {split['Carbs']}%, protein {split['Protein']}%, fat {split['Fat']}%.")
+
+elif page == "📋 Diet Chart":
+    page_header("📋", "Diet Chart Generator", "Exchange list method, based on your details and condition")
+    with st.container(border=True):
+        c1, c2, c3 = st.columns(3)
+        person_name = c1.text_input("Patient name", value="Patient")
+        disease = c2.selectbox("Condition", list(DISEASES.keys()))
+        goal = c3.selectbox("Goal", list(GOALS.keys()), index=1)
+        c1, c2, c3 = st.columns(3)
+        activity = c1.selectbox("Activity level", list(ACTIVITY_LEVELS.keys()))
+        days = c2.radio("Chart length", [1, 7], horizontal=True, format_func=lambda d: f"{d} day(s)")
+
+    # Same calculators as before: BMR -> TDEE -> diet plan
+    bmr = calculate_bmr(weight, height, age, gender)
+    tdee = calculate_tdee(bmr, activity)
+    plan = make_diet_plan(tdee, goal, disease, days)
+    g, t = plan["grams"], plan["totals"]
+
+    c1, c2, c3, c4 = st.columns(4)
+    with c1: result_card("Calories", plan["kcal"], "kcal", hint=f"Chart gives {t['kcal']} kcal")
+    with c2: result_card("Carbs", g["carbs"], "g", hint=f"Chart gives {t['carbs']} g")
+    with c3: result_card("Protein", g["protein"], "g", hint=f"Chart gives {t['protein']} g")
+    with c4: result_card("Fat", g["fat"], "g", hint=f"Chart gives {t['fat']} g")
+
+    st.markdown("#### Exchanges per day")
+    ex_cols = st.columns(len(plan["exchanges"]))
+    for col, (group, n) in zip(ex_cols, plan["exchanges"].items()):
+        col.metric(group, n)
+
+    # Show each day; meals as small cards
+    for day, chart in plan["days"].items():
+        with st.expander(f"📅 Day {day}", expanded=(day == 1)):
+            for meal, items in chart.items():
+                if items:
+                    st.markdown(f"**{meal}**")
+                    for item in items:
+                        st.markdown(f"- {item}")
+
+    with st.container(border=True):
+        st.markdown("**💡 Tips for this condition**")
+        for tip in plan["tips"]:
+            st.markdown(f"- {tip}")
+
+    # PDF download
+    person = {"Name": person_name, "Age": f"{age} years", "Gender": gender,
+              "Weight": f"{weight} kg", "Height": f"{height} cm"}
+    pdf_bytes = make_diet_pdf(plan, person)
+    st.download_button("⬇️ Download diet chart (PDF)", data=pdf_bytes,
+                       file_name=f"diet_chart_{person_name}.pdf", mime="application/pdf",
+                       type="primary")
 
 # Disclaimer on every page
 disclaimer()
