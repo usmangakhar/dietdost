@@ -1,0 +1,30 @@
+/* style.css: makes the app look like a nice website */
+
+/* Keep the page a comfortable width on big screens */
+.block-container { max-width: 900px; padding-top: 2rem; }
+
+/* Green banner at the top */
+.hero {
+  background: linear-gradient(135deg, #2e7d32, #66bb6a);
+  color: white;
+  padding: 1.5rem 2rem;
+  border-radius: 16px;
+  margin-bottom: 1rem;
+}
+.hero h1 { color: white; margin: 0; font-size: 2rem; }
+.hero p  { margin: 0.3rem 0 0; opacity: 0.9; }
+
+/* Result boxes (st.metric) look like cards */
+[data-testid="stMetric"] {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* Small grey note under results */
+.note { color: #777; font-size: 0.85rem; }
+
+/* Footer */
+.footer { text-align: center; color: #999; font-size: 0.8rem; margin-top: 2rem; }
