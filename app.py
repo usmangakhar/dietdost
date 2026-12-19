@@ -8,9 +8,10 @@ from calculators import calculate_ibw, calculate_protein, PROTEIN_NEEDS
 from growth import child_zscore, weight_status, height_status
 from foods import search_foods, nutrients_for, get_categories
 from recipe import analyze_recipe, food_label
-from diet_chart import make_diet_plan, DISEASES, GOALS
+from diet_chart import make_diet_plan, DISEASES, GOALS, MEAL_TIMES
 from pdf_export import make_diet_pdf
 from ui import load_css, page_header, result_card, feature_card, bmi_bar, disclaimer
+from ui import hero, exchange_pills, meal_card, sidebar_footer
 
 st.set_page_config(page_title="DietDost", page_icon="🥗", layout="wide")
 # Find style.css next to this file (works on any computer or server)
@@ -34,14 +35,14 @@ with st.sidebar:
     height = st.number_input("Height (cm)", min_value=50.0, max_value=250.0, value=165.0)
     age = st.number_input("Age (years)", min_value=10, max_value=100, value=25)
     gender = st.radio("Gender", ["Male", "Female"], horizontal=True)
+    sidebar_footer()
 
 # ================= PAGES =================
 if page == "🏠 Home":
-    st.markdown("""
-    <div class="hero">
-      <h1>Assalam o Alaikum! 👋</h1>
-      <p>Your nutrition study helper. Pick a tool from the menu (on phone, tap » at the top left).</p>
-    </div>""", unsafe_allow_html=True)
+    hero("Assalam o Alaikum! 👋",
+         "Your smart nutrition study helper. Calculators, Pakistani foods and diet charts "
+         "in one place. Pick a tool from the menu (on phone, tap » at the top left).",
+         [("9", "tools"), ("54", "Pakistani foods"), ("WHO", "growth data"), ("PDF", "diet charts")])
 
     # All tools as cards, 3 per row (on phone they stack)
     cards = [
@@ -86,9 +87,9 @@ elif page == "🔥 Calories (BMR & TDEE)":
     tdee = calculate_tdee(bmr, activity)
     c1, c2 = st.columns(2)
     with c1:
-        result_card("BMR (at rest)", bmr, "kcal/day", hint=f"{formula} formula")
+        result_card("BMR (at rest)", bmr, "kcal/day", hint=f"{formula} formula", accent="blue")
     with c2:
-        result_card("TDEE (with activity)", tdee, "kcal/day",
+        result_card("TDEE (with activity)", tdee, "kcal/day", accent="orange",
                     hint=f"BMR × {ACTIVITY_LEVELS[activity]}")
 
 elif page == "🎯 Ideal Weight":
@@ -102,7 +103,7 @@ elif page == "🎯 Ideal Weight":
     with c1:
         result_card("Ideal weight", ibw, "kg", hint=f"{ibw_formula} formula, for 5 ft (152 cm) or taller")
     with c2:
-        result_card("You vs ideal", f"{difference:+}", "kg",
+        result_card("You vs ideal", f"{difference:+}", "kg", accent="blue",
                     hint="Plus means above ideal, minus means below")
 
 elif page == "🥚 Protein":
@@ -113,9 +114,9 @@ elif page == "🥚 Protein":
     protein = calculate_protein(weight, group)
     c1, c2 = st.columns(2)
     with c1:
-        result_card("Protein per day", protein, "g", hint=f"{PROTEIN_NEEDS[group]} g per kg body weight")
+        result_card("Protein per day", protein, "g", accent="red", hint=f"{PROTEIN_NEEDS[group]} g per kg body weight")
     with c2:
-        result_card("Per meal (3 meals)", round(protein / 3), "g", hint="Split evenly across the day")
+        result_card("Per meal (3 meals)", round(protein / 3), "g", accent="orange", hint="Split evenly across the day")
 
 elif page == "👶 Child Growth":
     page_header("👶", "Child Growth Checker", "WHO Child Growth Standards, 0 to 5 years")
@@ -132,7 +133,7 @@ elif page == "👶 Child Growth":
     with c1:
         result_card("Weight-for-age", wz, "z", weight_status(wz))
     with c2:
-        result_card("Height-for-age", hz, "z", height_status(hz))
+        result_card("Height-for-age", hz, "z", height_status(hz), accent="blue")
     st.caption("Z-score 0 = average child. Between −2 and +2 is the normal range. "
                "Under 2 years, measure length lying down.")
 
@@ -168,9 +169,9 @@ elif page == "🍛 Food Database":
         n = nutrients_for(food, grams)
         c1, c2, c3, c4 = st.columns(4)
         with c1: result_card("Energy", n["kcal"], "kcal")
-        with c2: result_card("Protein", n["protein_g"], "g")
-        with c3: result_card("Carbs", n["carbs_g"], "g")
-        with c4: result_card("Fat", n["fat_g"], "g", hint=f"Fibre: {n['fiber_g']} g")
+        with c2: result_card("Protein", n["protein_g"], "g", accent="red")
+        with c3: result_card("Carbs", n["carbs_g"], "g", accent="amber")
+        with c4: result_card("Fat", n["fat_g"], "g", accent="purple", hint=f"Fibre: {n['fiber_g']} g")
 
 elif page == "🧾 Recipe Analyzer":
     page_header("🧾", "Recipe Analyzer", "Add the ingredients of a recipe to see its nutrients")
@@ -200,9 +201,9 @@ elif page == "🧾 Recipe Analyzer":
     st.markdown(f"#### Per serving (1 of {servings})")
     c1, c2, c3, c4 = st.columns(4)
     with c1: result_card("Energy", one["kcal"], "kcal")
-    with c2: result_card("Protein", one["protein_g"], "g")
-    with c3: result_card("Carbs", one["carbs_g"], "g")
-    with c4: result_card("Fat", one["fat_g"], "g", hint=f"Fibre: {one['fiber_g']} g")
+    with c2: result_card("Protein", one["protein_g"], "g", accent="red")
+    with c3: result_card("Carbs", one["carbs_g"], "g", accent="amber")
+    with c4: result_card("Fat", one["fat_g"], "g", accent="purple", hint=f"Fibre: {one['fiber_g']} g")
 
     split = result["energy_split"]
     st.caption(f"Whole recipe: {total['kcal']} kcal from {result['total_grams']} g of food. "
@@ -227,23 +228,21 @@ elif page == "📋 Diet Chart":
 
     c1, c2, c3, c4 = st.columns(4)
     with c1: result_card("Calories", plan["kcal"], "kcal", hint=f"Chart gives {t['kcal']} kcal")
-    with c2: result_card("Carbs", g["carbs"], "g", hint=f"Chart gives {t['carbs']} g")
-    with c3: result_card("Protein", g["protein"], "g", hint=f"Chart gives {t['protein']} g")
-    with c4: result_card("Fat", g["fat"], "g", hint=f"Chart gives {t['fat']} g")
+    with c2: result_card("Carbs", g["carbs"], "g", accent="amber", hint=f"Chart gives {t['carbs']} g")
+    with c3: result_card("Protein", g["protein"], "g", accent="red", hint=f"Chart gives {t['protein']} g")
+    with c4: result_card("Fat", g["fat"], "g", accent="purple", hint=f"Chart gives {t['fat']} g")
 
     st.markdown("#### Exchanges per day")
-    ex_cols = st.columns(len(plan["exchanges"]))
-    for col, (group, n) in zip(ex_cols, plan["exchanges"].items()):
-        col.metric(group, n)
+    exchange_pills(plan["exchanges"])
 
-    # Show each day; meals as small cards
+    # Each day: meal cards in two columns
     for day, chart in plan["days"].items():
         with st.expander(f"📅 Day {day}", expanded=(day == 1)):
-            for meal, items in chart.items():
-                if items:
-                    st.markdown(f"**{meal}**")
-                    for item in items:
-                        st.markdown(f"- {item}")
+            meals = [m for m, items in chart.items() if items]
+            cols = st.columns(2)
+            for i, meal in enumerate(meals):
+                with cols[i % 2]:
+                    meal_card(meal, MEAL_TIMES[meal], chart[meal])
 
     with st.container(border=True):
         st.markdown("**💡 Tips for this condition**")

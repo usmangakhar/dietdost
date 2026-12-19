@@ -50,6 +50,8 @@ GOALS = {"Lose weight": -500, "Keep weight": 0, "Gain weight": 500}
 
 # ---- 3. Which meals get each group (fractions add up to 1 for each group) ----
 MEALS = ["Breakfast", "Mid-morning", "Lunch", "Evening snack", "Dinner"]
+MEAL_TIMES = {"Breakfast": "8:00 AM", "Mid-morning": "11:00 AM", "Lunch": "1:30 PM",
+              "Evening snack": "5:00 PM", "Dinner": "8:30 PM"}
 MEAL_SPLIT = {
     "Milk":      {"Breakfast": 0.5, "Evening snack": 0.5},
     "Vegetable": {"Lunch": 0.5, "Dinner": 0.5},
@@ -109,7 +111,7 @@ def split_into_meals(group, count):
 
 
 def build_chart(exchanges, day=1):
-    """Returns {meal: [ "2 Starch - e.g. 1 small roti (30 g)", ... ]}.
+    """Returns {meal: [ {"count": 2, "group": "Starch", "example": "1 small roti"}, ... ]}.
     `day` (1-7) changes the example foods so each day looks different."""
     per_group = {g: split_into_meals(g, n) for g, n in exchanges.items()}
     chart = {}
@@ -122,9 +124,14 @@ def build_chart(exchanges, day=1):
                 if group == "Starch" and meal == "Breakfast":
                     options = EXAMPLES["Breakfast starch"]   # no rice for breakfast
                 example = options[(day + i) % len(options)]
-                items.append(f"{n} {group} (1 = {example})")
+                items.append({"count": n, "group": group, "example": example})
         chart[meal] = items
     return chart
+
+
+def item_text(item):
+    """One chart item as plain text, e.g. '2 Starch (1 = 1 small roti)'."""
+    return f"{item['count']} {item['group']} (1 = {item['example']})"
 
 
 def chart_totals(exchanges):
