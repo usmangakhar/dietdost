@@ -55,12 +55,13 @@ with tab2:
     c2.metric("TDEE (per day)", f"{tdee} kcal")
 
 with tab3:
-    ibw = calculate_ibw(height, gender)
+    ibw_formula = st.radio("Formula", ["Devine", "Hamwi"], horizontal=True)
+    ibw = calculate_ibw(height, gender, ibw_formula)
     difference = round(weight - ibw, 1)
     c1, c2 = st.columns(2)
     c1.metric("Ideal body weight", f"{ibw} kg")
     c2.metric("You vs ideal", f"{difference:+} kg")
-    st.markdown('<p class="note">Hamwi formula. Made for people 5 ft (152 cm) or taller.</p>',
+    st.markdown('<p class="note">Made for people 5 ft (152 cm) or taller.</p>',
                 unsafe_allow_html=True)
 
 with tab4:

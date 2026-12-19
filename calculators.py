@@ -63,18 +63,24 @@ def calculate_tdee(bmr, activity_level):
 
 # ---- Day 5: Ideal Body Weight and Protein ----
 
-# TODO: verify with teacher (Hamwi; others use Broca or BMI 22)
-def calculate_ibw(height_cm, gender):
-    """Ideal Body Weight with the Hamwi formula (common in dietetics books).
-    Men: 48 kg for 5 feet + 2.7 kg per extra inch.
-    Women: 45.5 kg for 5 feet + 2.3 kg per extra inch."""
+def calculate_ibw(height_cm, gender, formula="Devine"):
+    """Ideal Body Weight. Devine is the default: checked by wife, UAF teaches it.
+    Devine: men 50 kg, women 45.5 kg at 5 feet, + 2.3 kg per extra inch.
+    Hamwi:  men 48 kg + 2.7 kg/inch, women 45.5 kg + 2.3 kg/inch."""
     inches_over_5ft = (height_cm / 2.54) - 60   # 5 feet = 60 inches
     if inches_over_5ft < 0:
-        inches_over_5ft = 0                     # formula is for people 5 ft or taller
-    if gender == "Male":
-        ibw = 48 + 2.7 * inches_over_5ft
+        inches_over_5ft = 0                     # formulas are for people 5 ft or taller
+    if formula == "Devine":
+        if gender == "Male":
+            ibw = 50 + 2.3 * inches_over_5ft
+        else:
+            ibw = 45.5 + 2.3 * inches_over_5ft
     else:
-        ibw = 45.5 + 2.3 * inches_over_5ft
+        # Hamwi (extra choice)
+        if gender == "Male":
+            ibw = 48 + 2.7 * inches_over_5ft
+        else:
+            ibw = 45.5 + 2.3 * inches_over_5ft
     return round(ibw, 1)
 
 
