@@ -445,7 +445,10 @@ header[data-testid="stHeader"] { z-index: 990 !important; }
 .st-key-quick_links [data-testid="stPageLink"] a { margin-left: 0 !important; gap: 0 !important; }
 
 /* ===== v4: menu centred on the page (the logo pushed it right) ===== */
-@media (min-width: 1200px) { nav[data-testid="stTopNav"] { transform: translateX(-100px); } }
+/* Only shift on wide screens, where the logo is far away. On laptops (and Windows
+   display scaling) the menu stays where Streamlit puts it, so it never covers the logo. */
+@media (min-width: 1600px) { nav[data-testid="stTopNav"] { transform: translateX(-60px); } }
+@media (min-width: 1900px) { nav[data-testid="stTopNav"] { transform: translateX(-100px); } }
 /* ===== v4: tags in one line ===== */
 .strip { flex-wrap: nowrap !important; overflow: hidden; white-space: nowrap;
          gap: clamp(0.8rem, 2.2vw, 2.4rem) !important; font-size: clamp(0.7rem, 1.05vw, 0.95rem) !important; }
@@ -506,3 +509,12 @@ header[data-testid="stHeader"] { z-index: 990 !important; }
   [data-testid="stExpandSidebarButton"] svg { color: white !important; fill: white !important; }
 }
 .st-key-site_footer a.contact { max-width: 100%; overflow-wrap: anywhere; }
+
+/* ===== v7: hide the "Fork" and GitHub buttons Streamlit Cloud adds to the header ===== */
+[data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], .stAppDeployButton,
+[data-testid="stToolbar"] a[href*="github.com"] { display: none !important; }
+/* the menu may shrink a little on mid-size screens instead of running into the logo */
+@media (max-width: 1350px) {
+  [data-testid="stTopNavLink"], [data-testid="stTopNavSection"] { padding: 0.5rem 0.8rem !important; }
+  [data-testid="stTopNavLink"] p, [data-testid="stTopNavSection"] p { font-size: 0.92rem !important; }
+}

@@ -50,9 +50,13 @@ def load_details():
         st.session_state[key] = st.session_state[key]
 
 
-def save_details_to_url():
-    for key, short in URL_KEYS.items():
-        st.query_params[short] = str(st.session_state[key])
+def clean_url():
+    """Your details stay in memory while you move between pages, but are NOT put in the
+    web address, so a shared link never carries anyone's weight, height, age or gender.
+    Old links that still have them (?w=..&h=..) are read once, then removed."""
+    for short in URL_KEYS.values():
+        if short in st.query_params:
+            del st.query_params[short]
 
 
 def details():
@@ -594,6 +598,6 @@ page = st.navigation({"Calculators": [bmi_pg, calories_pg, ideal_pg, protein_pg,
                      position="top")
 page.run()
 close_menu_on_phones()
-save_details_to_url()
+clean_url()
 site_footer([(home_pg, "Home"), (bmi_pg, "BMI"), (calories_pg, "Calories"),
              (food_pg, "Food Database"), (diet_pg, "Diet Chart")])
