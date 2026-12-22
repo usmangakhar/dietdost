@@ -158,16 +158,16 @@ def exchange_chips(pdf, exchanges):
     pdf.set_y(y + 13)
 
 
-def day_table(pdf, day, chart):
+def day_table(pdf, day, chart, times=MEAL_TIMES):
     """A table for one day. If it will not fit on this page, start a new page."""
     with pdf.offset_rendering() as test:     # draw it "invisibly" first to measure
-        draw_day(test, day, chart)
+        draw_day(test, day, chart, times)
     if test.page_break_triggered:
         pdf.add_page()
-    draw_day(pdf, day, chart)
+    draw_day(pdf, day, chart, times)
 
 
-def draw_day(pdf, day, chart):
+def draw_day(pdf, day, chart, times=MEAL_TIMES):
     """Time, meal and what to eat, as a table."""
     section_title(pdf, f"Day {day}")
     pdf.set_fill_color(255, 255, 255)
@@ -185,7 +185,7 @@ def draw_day(pdf, day, chart):
                 continue
             lines = "\n".join(item_text(it) for it in items)
             row = table.row()
-            row.cell(MEAL_TIMES[meal])
+            row.cell(times[meal])
             row.cell(f"{meal}\n{meal_kcal(items)} kcal ({MEAL_SHARES[meal]}%)", style=FontFace(emphasis="BOLD"))
             row.cell(lines)
     pdf.ln(2)
@@ -244,7 +244,7 @@ def make_diet_pdf(plan, person):
     exchange_chips(pdf, plan["exchanges"])
 
     for day, chart in plan["days"].items():
-        day_table(pdf, day, chart)
+        day_table(pdf, day, chart, plan.get("times", MEAL_TIMES))
 
     tips_box(pdf, plan["tips"])
     signature_line(pdf)

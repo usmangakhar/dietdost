@@ -7,17 +7,24 @@
 import csv
 import os
 from foods import search_foods, nutrients_for, NUTRIENTS
-from diet_chart import DISEASES
+from diet_chart import DISEASES, preference_words
 
 DATA = os.path.join(os.path.dirname(__file__), "data")
 
 # Extra words to avoid in RECIPES for each condition (on top of the diet chart's own list)
 # TODO: verify with teacher
 RECIPE_AVOID = {
-    "Diabetes (Type 2)": ["sugar", "cheeni", "jalebi", "kheer", "honey", "shehad", "sweet lassi"],
+    "Diabetes (Type 2)": ["sugar", "cheeni", "jalebi", "rice pudding", "honey", "shehad", "sweet lassi"],
     "Hypertension": ["samosa", "pakora", "nihari"],
     "Kidney disease (not on dialysis)": ["chanay", "chickpea", "rajma", "lobia", "moongphali", "badam",
                                          "paneer", "lentil"],
+    # TODO: verify with teacher (recipe rules for the new conditions)
+    "Heart disease (CVD)": ["ghee", "milk (whole)", "whole milk", "paneer", "samosa", "pakora", "nihari"],
+    "High cholesterol": ["ghee", "milk (whole)", "whole milk", "paneer", "samosa", "pakora", "nihari"],
+    "PCOS": ["sugar", "cheeni", "jalebi", "rice pudding", "honey", "shehad"],
+    "Fatty liver (MASLD)": ["ghee", "sugar", "cheeni", "jalebi", "rice pudding", "honey", "samosa", "pakora"],
+    "High uric acid (gout)": ["beef", "mutton", "gosht", "kaleji"],
+    "Acidity / GERD": ["tomato", "tamatar", "samosa", "pakora", "ghee"],
 }
 GOAL_AVOID = {"Lose weight": ["paratha", "samosa", "pakora", "jalebi", "ghee"]}
 
@@ -62,11 +69,20 @@ def load_recipes():
 RECIPES = load_recipes()
 
 
-def why_not_suitable(recipe, disease="Healthy adult", goal="Keep weight"):
-    """Empty string if the recipe is fine, else the reason, e.g. 'has tamatar (kidney)'."""
+def why_not_suitable(recipe, disease="Healthy adult", goal="Keep weight", prefs=None):
+    """Empty string if the recipe is fine, else the reason, e.g. 'has tamatar (kidney)'.
+    prefs = the patient's diet history: allergies and diet type always rule a recipe out,
+    and so do foods the patient does not like."""
     words = DISEASES.get(disease, {}).get("avoid", []) + RECIPE_AVOID.get(disease, [])
+    never, rather_not, _ = preference_words(prefs)
     for ing in recipe["ingredients"]:
         text = f"{ing['food']} {ing['food_roman']}".lower()
+        for word in never:
+            if word in text:
+                return f"has {ing['food_roman'].lower()} (patient's allergy or diet type)"
+        for word in rather_not:
+            if word in text:
+                return f"has {ing['food_roman'].lower()} (patient does not like it or budget)"
         for word in words:
             if word in text:
                 return f"has {ing['food_roman'].lower()} (not for {disease.split(' (')[0].lower()})"
@@ -76,17 +92,23 @@ def why_not_suitable(recipe, disease="Healthy adult", goal="Keep weight"):
     return ""
 
 
-def suitable_recipes(disease="Healthy adult", goal="Keep weight", meal_type=None):
-    """Recipes that suit this condition and goal (and meal type, if given)."""
+def suitable_recipes(disease="Healthy adult", goal="Keep weight", meal_type=None, prefs=None):
+    """Recipes that suit this condition and goal (and meal type, and the patient, if given)."""
     return [r for r in RECIPES
-            if not why_not_suitable(r, disease, goal)
+            if not why_not_suitable(r, disease, goal, prefs)
             and (meal_type is None or meal_type in r["meals"])]
 
 
-def ideas_for_meal(meal, kcal_target, disease="Healthy adult", goal="Keep weight", how_many=2):
+def ideas_for_meal(meal, kcal_target, disease="Healthy adult", goal="Keep weight", how_many=2,
+                   prefs=None):
     """Best recipes for one meal: right type, suitable, calories closest to the meal's target
     (within 35% of it)."""
-    options = [r for r in suitable_recipes(disease, goal, MEAL_TYPE[meal])
+    options = [r for r in suitable_recipes(disease, goal, MEAL_TYPE[meal], prefs)
                if abs(r["total"]["kcal"] - kcal_target) <= 0.35 * kcal_target]
     options.sort(key=lambda r: abs(r["total"]["kcal"] - kcal_target))
     return options[:how_many]
+
+
+def good_for(recipe):
+    """All conditions this recipe suits (for the Recipe Library tags)."""
+    return [d for d in DISEASES if not why_not_suitable(recipe, d)]

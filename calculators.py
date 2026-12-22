@@ -159,3 +159,56 @@ def calculate_protein(weight_kg, group, gender=None, age=None):
     if gender is not None and age is not None and group not in protein_groups_for(gender, age):
         raise ValueError(f"'{group}' does not fit a {age}-year-old {gender.lower()}.")
     return round(weight_kg * PROTEIN_NEEDS[group])
+
+
+# ---- Show the working: every calculation step by step (Awish asked for this) ----
+
+def feet_inches_to_cm(feet, inches):
+    """5 ft 4 in -> 162.6 cm  (1 inch = 2.54 cm)."""
+    return round((feet * 12 + inches) * 2.54, 1)
+
+
+def cm_to_feet_inches(height_cm):
+    """162.6 cm -> (5, 4)."""
+    total_inches = round(height_cm / 2.54)
+    return total_inches // 12, total_inches % 12
+
+
+def bmi_steps(weight_kg, height_cm):
+    """The BMI working as a list of lines."""
+    m = height_cm / 100
+    return [f"Height in metres = {height_cm:g} ÷ 100 = {m:.3f} m",
+            f"Height² = {m:.3f} × {m:.3f} = {m * m:.3f} m²",
+            f"BMI = weight ÷ height² = {weight_kg:g} ÷ {m * m:.3f} = {calculate_bmi(weight_kg, height_cm)} kg/m²"]
+
+
+BMR_FORMULAS = {
+    ("Mifflin-St Jeor", "Male"): "BMR = 10 × weight + 6.25 × height − 5 × age + 5",
+    ("Mifflin-St Jeor", "Female"): "BMR = 10 × weight + 6.25 × height − 5 × age − 161",
+    ("Harris-Benedict", "Male"): "BMR = 88.362 + 13.397 × weight + 4.799 × height − 5.677 × age",
+    ("Harris-Benedict", "Female"): "BMR = 447.593 + 9.247 × weight + 3.098 × height − 4.330 × age",
+}
+
+
+def bmr_steps(weight_kg, height_cm, age, gender, formula="Mifflin-St Jeor"):
+    """The BMR working with the person's own numbers put in."""
+    w, h, a = weight_kg, height_cm, age
+    if formula == "Mifflin-St Jeor":
+        end = "+ 5" if gender == "Male" else "− 161"
+        parts = f"{10 * w:g} + {6.25 * h:g} − {5 * a:g} {end}"
+        numbers = f"10 × {w:g} + 6.25 × {h:g} − 5 × {a} {end}"
+    elif gender == "Male":
+        numbers = f"88.362 + 13.397 × {w:g} + 4.799 × {h:g} − 5.677 × {a}"
+        parts = f"88.362 + {13.397 * w:.1f} + {4.799 * h:.1f} − {5.677 * a:.1f}"
+    else:
+        numbers = f"447.593 + 9.247 × {w:g} + 3.098 × {h:g} − 4.330 × {a}"
+        parts = f"447.593 + {9.247 * w:.1f} + {3.098 * h:.1f} − {4.330 * a:.1f}"
+    return [f"Formula ({formula}, {gender.lower()}): {BMR_FORMULAS[(formula, gender)]}",
+            f"Put in your numbers: {numbers}",
+            f"= {parts}",
+            f"= {calculate_bmr(w, h, a, gender, formula)} kcal/day (calories at full rest)"]
+
+
+def tdee_steps(bmr, activity_level):
+    factor = ACTIVITY_LEVELS[activity_level]
+    return [f"TDEE = BMR × activity factor = {bmr} × {factor} = {calculate_tdee(bmr, activity_level)} kcal/day"]

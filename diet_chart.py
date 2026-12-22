@@ -20,21 +20,25 @@ for _row in EXCHANGE_FOODS:
 DISEASES = {
     "Healthy adult": {"carbs": 55, "protein": 15, "fat": 30, "extra_kcal": 0, "avoid": [],
                       "tips": ["Eat a variety of foods.", "Drink 8 to 10 glasses of water."]},
-    "Diabetes (Type 2)": {"carbs": 50, "protein": 20, "fat": 30, "extra_kcal": 0,
+    "Diabetes (Type 2)": {
+        "source": "ADA Standards of Care in Diabetes 2025 (nutrition therapy)","carbs": 50, "protein": 20, "fat": 30, "extra_kcal": 0,
                       "avoid": ["khajoor", "jam", "honey"],
                       "tips": ["No sugar, sweets, jalebi or sweet drinks.",
                                "Prefer whole wheat roti and brown rice over white rice.",
                                "Eat at fixed times. Do not skip meals."]},
-    "Hypertension": {"carbs": 55, "protein": 18, "fat": 27, "extra_kcal": 0, "avoid": [],
+    "Hypertension": {
+        "source": "NHLBI DASH eating plan; WHO sodium guideline (under 2 g sodium a day)","carbs": 55, "protein": 18, "fat": 27, "extra_kcal": 0, "avoid": [],
                       "tips": ["Keep salt under 1 teaspoon (5 g) a day.",
                                "Avoid achar, papad, chips and processed meat.",
                                "Eat more fruits, vegetables and low-fat dairy (DASH diet)."]},
-    "Pregnancy (2nd/3rd trimester)": {"carbs": 50, "protein": 20, "fat": 30, "extra_kcal": 350,
+    "Pregnancy (2nd/3rd trimester)": {
+        "source": "IOM / ACOG: about +340 to +450 kcal a day in 2nd and 3rd trimester","carbs": 50, "protein": 20, "fat": 30, "extra_kcal": 350,
                       "avoid": [],
                       "tips": ["Extra ~350 kcal a day. No weight-loss diets in pregnancy.",
                                "Take iron and folic acid as advised by the doctor.",
                                "Include milk or dahi 3 times a day."]},
-    "Kidney disease (not on dialysis)": {"carbs": None, "protein": None, "fat": 30, "extra_kcal": 0,
+    "Kidney disease (not on dialysis)": {
+        "source": "KDOQI Clinical Practice Guideline for Nutrition in CKD 2020","carbs": None, "protein": None, "fat": 30, "extra_kcal": 0,
                       "protein_per_kg": 0.7,   # middle of 0.6 to 0.8 g/kg
                       "avoid": ["banana", "kela", "aloo", "tamatar", "khajoor", "almonds", "peanuts",
                                 "daal", "palak", "amrood", "kinnow", "bhindi", "orange", "mango",
@@ -43,15 +47,79 @@ DISEASES = {
                                "should come from milk, egg, chicken or fish.",
                                "Limit salt, and high-potassium foods like banana, aloo, tamatar and palak.",
                                "Limit high-phosphorus foods like cola, nuts, daal and too much dairy."]},
+    # ---- Added after Awish's feedback. Each rule follows a published guideline (see "source").
+    # TODO: verify with teacher (all rules below are general guidance, to be checked)
+    "Heart disease (CVD)": {"carbs": 55, "protein": 18, "fat": 27, "extra_kcal": 0,
+                      "avoid": ["butter", "makhan", "ghee", "jam", "sugar", "honey", "candy"],
+                      "source": "American Heart Association, 2021 Dietary Guidance to Improve Cardiovascular Health",
+                      "tips": ["Cook in a little liquid plant oil instead of desi ghee, butter or banaspati.",
+                               "Choose whole grains (whole wheat roti, daliya, oats) over white flour and white rice.",
+                               "Very little salt, sugar and processed or fried food.",
+                               "Fish and skinless chicken instead of red meat most days."]},
+    "High cholesterol": {"carbs": 55, "protein": 18, "fat": 27, "extra_kcal": 0,
+                      "avoid": ["butter", "makhan", "ghee", "candy"],
+                      "source": "American Heart Association, 2021 Dietary Guidance to Improve Cardiovascular Health",
+                      "tips": ["Replace ghee, butter and fatty meat with small amounts of plant oil.",
+                               "More fibre: oats, daal, chanay, vegetables and fruit every day.",
+                               "Nuts are fine in small handfuls; no fried snacks."]},
+    "PCOS": {"carbs": 45, "protein": 25, "fat": 30, "extra_kcal": 0,
+                      "avoid": ["jam", "sugar", "honey", "candy"],
+                      "source": "International Evidence-based Guideline for PCOS, 2023",
+                      "tips": ["No single 'PCOS diet' is best: a balanced, healthy diet the patient can keep up.",
+                               "If weight loss is the goal, a small, steady calorie cut (even 5% weight loss helps).",
+                               "Avoid very strict or unbalanced diets.",
+                               "Regular activity helps, even without weight loss."]},
+    "Hypothyroidism": {"carbs": 55, "protein": 15, "fat": 30, "extra_kcal": 0, "avoid": [],
+                      "source": "American Thyroid Association patient guidance (levothyroxine)",
+                      "tips": ["Take the thyroid tablet on an empty stomach, 30 to 60 minutes before breakfast.",
+                               "Keep calcium or iron tablets 4 hours away from the thyroid tablet.",
+                               "A normal balanced diet is fine; no special foods are needed."]},
+    "Fatty liver (MASLD)": {"carbs": 50, "protein": 20, "fat": 30, "extra_kcal": 0,
+                      "avoid": ["jam", "sugar", "honey", "candy", "butter", "makhan", "ghee"],
+                      "source": "EASL-EASD-EASO Clinical Practice Guidelines on MASLD, 2024",
+                      "tips": ["Weight loss of 7 to 10% helps the liver most (if overweight).",
+                               "A Mediterranean-style diet: vegetables, daal, fish, nuts, plant oil.",
+                               "No sugary drinks, sweets or fruit juice; whole fruit is fine.",
+                               "No alcohol."]},
+    "Anaemia (iron deficiency)": {"carbs": 55, "protein": 18, "fat": 27, "extra_kcal": 0, "avoid": [],
+                      "source": "NIH Office of Dietary Supplements, Iron fact sheet",
+                      "tips": ["Eat iron foods daily: meat, chicken, fish, daal, chanay, palak, saag.",
+                               "Add vitamin C (kinnow, amrood, lemon) with meals: it helps iron absorption.",
+                               "No tea or coffee within 1 hour of meals: they block iron.",
+                               "Take iron tablets only as the doctor advises."]},
+    "High uric acid (gout)": {"carbs": 55, "protein": 15, "fat": 30, "extra_kcal": 0,
+                      "avoid": ["beef", "mutton", "sugar", "honey", "jam", "candy"],
+                      "source": "American College of Rheumatology, 2020 Guideline for the Management of Gout",
+                      "tips": ["Limit red meat, organ meat (kaleji, gurda) and large fish portions.",
+                               "No sugary drinks and no alcohol.",
+                               "Low-fat milk and dahi are fine. Drink plenty of water.",
+                               "Losing extra weight reduces flare-ups."]},
+    "Acidity / GERD": {"carbs": 55, "protein": 18, "fat": 27, "extra_kcal": 0,
+                      "avoid": ["orange", "kinnow", "tamatar", "ghee", "butter", "makhan"],
+                      "source": "American College of Gastroenterology, 2022 Guideline for GERD",
+                      "tips": ["Small meals; finish dinner 2 to 3 hours before lying down.",
+                               "Avoid foods that trigger it for this patient (often spicy, fried, citrus, tea).",
+                               "Raise the head of the bed if symptoms come at night.",
+                               "Losing extra weight helps."]},
+    "Cancer (general support)": {"carbs": 50, "protein": 20, "fat": 30, "extra_kcal": 0,
+                      "protein_min_per_kg": 1.0, "no_weight_loss": True, "avoid": [],
+                      "source": "ESPEN Guidelines on Nutrition in Cancer Patients (protein 1 to 1.5 g/kg)",
+                      "tips": ["General support only: the diet must be planned with the oncology team.",
+                               "Enough protein (at least 1 g per kg a day) and enough calories to stop weight loss.",
+                               "Small, frequent meals if appetite is low.",
+                               "Strict food safety: well-cooked food, clean water, washed fruit."]},
 }
 
-GOALS = {"Lose weight": -500, "Keep weight": 0, "Gain weight": 500}
+GOALS = {"Lose weight": -1, "Keep weight": 0, "Gain weight": 1}   # direction only
+GOAL_STEPS = [250, 300, 400, 500]    # kcal a day to cut or add; Awish: start small (250)
 
 
 def allowed_goals(disease):
-    """Weight loss or gain is not offered in pregnancy."""
+    """Weight loss or gain is not offered in pregnancy; no weight loss in cancer."""
     if disease.startswith("Pregnancy"):
         return ["Keep weight"]
+    if DISEASES[disease].get("no_weight_loss"):
+        return ["Keep weight", "Gain weight"]
     return list(GOALS)
 
 
@@ -66,6 +134,20 @@ MEAL_SHARES = {"Breakfast": 25, "Snack 1": 15, "Lunch": 25, "Snack 2": 10, "Dinn
 MEALS = list(MEAL_SHARES)
 MEAL_TIMES = {"Breakfast": "8:00 AM", "Snack 1": "11:00 AM", "Lunch": "1:30 PM",
               "Snack 2": "5:00 PM", "Dinner": "8:00 PM", "Snack 3": "10:30 PM"}
+MEAL_GAPS_MIN = {"Breakfast": 0, "Snack 1": 180, "Lunch": 330, "Snack 2": 540, "Dinner": 720, "Snack 3": 870}
+
+
+def meal_times(breakfast="8:00 AM"):
+    """All 6 meal times from the patient's breakfast time, keeping the same gaps."""
+    t, ampm = breakfast.split(" ")
+    h, m = map(int, t.split(":"))
+    start = (h % 12 + (12 if ampm == "PM" else 0)) * 60 + m
+    out = {}
+    for meal, gap in MEAL_GAPS_MIN.items():
+        total = (start + gap) % (24 * 60)
+        hh, mm = divmod(total, 60)
+        out[meal] = f"{(hh - 1) % 12 + 1}:{mm:02d} {'AM' if hh < 12 else 'PM'}"
+    return out
 # Which exchange groups make sense in each meal
 # TODO: verify with teacher (which groups go in which meal)
 MEAL_GROUPS = {
@@ -81,13 +163,20 @@ MEAL_GROUPS = {
 MIN_KCAL, MAX_KCAL = 1200, 4000    # TODO: verify with teacher (safe limits for a chart)
 
 
-def target_calories(tdee, goal, disease):
-    """Daily calories = TDEE + goal change + disease extra, kept between 1200 and 4000."""
+def goal_change(goal, change=500):
+    """-250 for 'Lose weight' with 250, +400 for 'Gain weight' with 400, 0 for 'Keep weight'."""
+    if change not in GOAL_STEPS:
+        raise ValueError(f"Change must be one of {GOAL_STEPS} kcal.")
+    return GOALS[goal] * change
+
+
+def target_calories(tdee, goal, disease, change=500):
+    """Daily calories = TDEE ± chosen change + disease extra, kept between 1200 and 4000."""
     if goal not in allowed_goals(disease):
         raise ValueError(f"'{goal}' is not allowed for {disease}.")
     if tdee <= 0:
         raise ValueError("TDEE must be more than 0.")
-    kcal = round(tdee + GOALS[goal] + DISEASES[disease]["extra_kcal"])
+    kcal = round(tdee + goal_change(goal, change) + DISEASES[disease]["extra_kcal"])
     return min(max(kcal, MIN_KCAL), MAX_KCAL)
 
 
@@ -102,9 +191,14 @@ def macro_grams(kcal, disease, weight_kg=None):
         protein = round(weight_kg * rule["protein_per_kg"])
         carbs = round((kcal - protein * 4 - fat * 9) / 4)
         return {"carbs": carbs, "protein": protein, "fat": fat}
-    return {"carbs": round(kcal * rule["carbs"] / 100 / 4),
-            "protein": round(kcal * rule["protein"] / 100 / 4),
-            "fat": fat}
+    protein = round(kcal * rule["protein"] / 100 / 4)
+    carbs = round(kcal * rule["carbs"] / 100 / 4)
+    if rule.get("protein_min_per_kg") and weight_kg:
+        need = round(weight_kg * rule["protein_min_per_kg"])
+        if protein < need:                      # take the extra protein calories from carbs
+            carbs -= need - protein
+            protein = need
+    return {"carbs": carbs, "protein": protein, "fat": fat}
 
 
 def _sum(ex, nutrient):
@@ -238,20 +332,63 @@ def portion_text(group, count, example):
     return f"{format_amount(total)} {word}"
 
 
-def examples_for(group, meal, disease):
-    """Example foods for a group, without the foods this disease should avoid."""
-    avoid = DISEASES[disease]["avoid"]
-    def allowed(options):
-        return [e for e in options if not any(word in e[1].lower() for word in avoid)]
-    # Foods for this meal first; if the condition rules them all out, any food of the group
-    # that the condition allows (never a food from its avoid list)
-    return allowed(foods_for(group, meal)) or allowed(foods_for(group)) or foods_for(group, meal)
+ALLERGY_WORDS = {
+    "Milk / dairy": ["milk", "doodh", "dahi", "yogurt", "chaach", "lassi", "cottage cheese", "paneer",
+                     "butter", "makhan", "ghee", "cheese"],
+    "Egg": ["egg"],
+    "Tree nuts": ["almond", "badam", "walnut", "akhrot", "pistachio", "pista", "cashew"],
+    "Peanuts": ["peanut", "moongphali"],
+    "Fish": ["fish", "machli", "prawn"],
+    "Wheat / gluten": ["chapatti", "chapati", "roti", "bread", "naan", "daliya", "bulgur", "crackers", "oats",
+                       "paratha", "wheat"],
+}
+DIET_TYPE_WORDS = {
+    "Non-vegetarian": [],
+    "Eggetarian (eggs, no meat)": ["chicken", "fish", "mutton", "beef", "gosht", "murgh", "machli"],
+    "Vegetarian (no meat, no eggs)": ["chicken", "fish", "mutton", "beef", "gosht", "murgh", "machli", "egg"],
+}
+LOW_BUDGET_WORDS = ["fish", "almond", "pistachio", "walnut", "cottage cheese"]   # costly in Pakistan
+
+
+def preference_words(prefs):
+    """prefs (from the diet history form) -> (never, rather_not, liked) lists of words.
+    never: allergies and diet type (always respected). rather_not: dislikes and budget."""
+    prefs = prefs or {}
+    never = [w for a in prefs.get("allergies", []) for w in ALLERGY_WORDS.get(a, [])]
+    never += DIET_TYPE_WORDS.get(prefs.get("diet_type", "Non-vegetarian"), [])
+    never += [w.strip().lower() for w in prefs.get("other_allergies", []) if w.strip()]
+    rather_not = [w.lower() for w in prefs.get("dislikes", [])]
+    if prefs.get("budget") == "Low":
+        rather_not += LOW_BUDGET_WORDS
+    liked = [w.lower() for w in prefs.get("likes", [])]
+    return never, rather_not, liked
+
+
+def _has(text, words):
+    text = text.lower()
+    return any(w in text for w in words)
+
+
+def examples_for(group, meal, disease, prefs=None):
+    """Example foods for a group. Never a food from the condition's avoid list or the
+    patient's allergies / diet type. Dislikes and budget are skipped when possible.
+    Liked foods come first. Returns [] if no safe food is left."""
+    never, rather_not, liked = preference_words(prefs)
+    never = never + DISEASES[disease]["avoid"]
+    def safe(options):
+        return [e for e in options if not _has(e[1], never)]
+    def best(options):
+        good = [e for e in safe(options) if not _has(e[1], rather_not)]
+        return good or safe(options)
+    options = best(foods_for(group, meal)) or best(foods_for(group))
+    favourites = [e for e in options if _has(e[1], liked)]
+    return favourites or options
 
 
 GROUP_ORDER = ["Milk", "Starch", "Lentils", "Meat", "Vegetable", "Fruit", "Fat", "Sugar"]
 
 
-def build_chart(exchanges, day=1, disease="Healthy adult", kcal=None):
+def build_chart(exchanges, day=1, disease="Healthy adult", kcal=None, prefs=None):
     """Returns {meal: [ {"count": 4, "group": "Starch", "portion": "4 small roti (30 g each)"}, ... ]}
     `day` (1-7) changes the example foods so each day looks different."""
     per_meal = split_into_meals(exchanges, kcal or _sum(exchanges, "kcal"))
@@ -260,7 +397,7 @@ def build_chart(exchanges, day=1, disease="Healthy adult", kcal=None):
         items = []
         for group in sorted(per_meal[meal], key=GROUP_ORDER.index):
             n = per_meal[meal][group]
-            options = examples_for(group, meal, disease)
+            options = examples_for(group, meal, disease, prefs)
             example = options[(day + i) % len(options)]
             items.append({"count": n, "group": group, "portion": portion_text(group, n, example)})
         chart[meal] = items
@@ -282,17 +419,47 @@ def chart_totals(exchanges):
     return {k: _sum(exchanges, k) for k in ["carbs", "protein", "fat", "kcal"]}
 
 
-def make_diet_plan(tdee, goal, disease, days=1, weight_kg=None, gender=None, age=None):
+MAX_LENTILS = 4    # servings of daal/chanay a day (1/2 cup each)  TODO: verify with teacher
+
+
+def make_diet_plan(tdee, goal, disease, days=1, weight_kg=None, gender=None, age=None,
+                   change=500, prefs=None):
     """Everything the app (or FastAPI later) needs, in one dictionary.
-    If gender and age are given, the condition is checked against them."""
+    If gender and age are given, the condition is checked against them.
+    change = kcal a day to cut or add for the goal. prefs = the patient's diet history."""
     if gender is not None and age is not None and disease not in conditions_for(gender, age):
         raise ValueError(f"'{disease}' does not fit a {age}-year-old {gender.lower()}.")
-    kcal = target_calories(tdee, goal, disease)
-    wanted = round(tdee + GOALS[goal] + DISEASES[disease]["extra_kcal"])
+    kcal = target_calories(tdee, goal, disease, change)
+    wanted = round(tdee + goal_change(goal, change) + DISEASES[disease]["extra_kcal"])
     grams = macro_grams(kcal, disease, weight_kg)
     exchanges = calculate_exchanges(grams, disease, kcal)
-    totals = chart_totals(exchanges)
     warnings = []
+    def has_food(group):
+        return any(examples_for(group, m, disease, prefs) for m in MEALS)
+    # Vegetarian (or allergies) with no safe meat: daal/chanay give the protein instead.
+    # In the list 1 Lentils = about 1 Starch + 1 lean Meat, so starch goes down by the same number.
+    if exchanges.get("Meat") and not has_food("Meat") and has_food("Lentils") \
+            and not disease.startswith("Kidney"):
+        n = min(exchanges["Meat"], max(MAX_LENTILS - exchanges.get("Lentils", 0), 0))
+        exchanges["Lentils"] = exchanges.get("Lentils", 0) + n
+        exchanges["Starch"] = max(exchanges.get("Starch", 0) - n, 0)
+        exchanges["Meat"] -= n
+        warnings.append(f"No meat for this patient: {n} Meat exchange(s) changed to beans, daal or chanay "
+                        f"(at most {MAX_LENTILS} a day, about 2 cups).")
+    # Allergies / diet type can rule out a whole group (e.g. milk allergy -> no Milk foods)
+    for group in list(exchanges):
+        if exchanges[group] and not has_food(group):
+            warnings.append(f"No safe {group} foods for this patient (allergy or diet type): "
+                            f"{exchanges[group]} {group} exchange(s) left out. A dietitian should "
+                            "replace them (e.g. other calcium or protein sources).")
+            exchanges[group] = 0
+    # Groups taken out leave calories missing: fill them with starch again (not for kidney:
+    # there protein decides the starch). Stop once the plan is close to the target.
+    if not disease.startswith("Kidney") and has_food("Starch"):
+        while _sum(exchanges, "kcal") < kcal - 40 and exchanges.get("Starch", 0) < 20:
+            exchanges["Starch"] = exchanges.get("Starch", 0) + 1
+    exchanges = {g: n for g, n in exchanges.items() if n}
+    totals = chart_totals(exchanges)
     if wanted < MIN_KCAL:
         warnings.append(f"Calculated need was {wanted} kcal. The chart uses the safe minimum of "
                         f"{MIN_KCAL} kcal instead.")
@@ -301,18 +468,47 @@ def make_diet_plan(tdee, goal, disease, days=1, weight_kg=None, gender=None, age
                         "very high needs should be planned by a dietitian.")
     if totals["kcal"] < kcal * 0.9:
         warnings.append(f"The chart gives {totals['kcal']} kcal, less than the {kcal} kcal target. "
-                        "Protein limits keep it lower; a dietitian may add more low-protein foods.")
+                        "Food limits (condition, allergies or diet type) keep it lower; a dietitian may add more "
+                        "suitable foods.")
     return {
         "warnings": warnings,
         "kcal": kcal,
         "grams": grams,
         "exchanges": exchanges,
         "totals": totals,
-        "days": {d: build_chart(exchanges, d, disease, kcal) for d in range(1, days + 1)},
+        "days": {d: build_chart(exchanges, d, disease, kcal, prefs) for d in range(1, days + 1)},
+        "times": meal_times((prefs or {}).get("breakfast_time", "8:00 AM")),
+        "change": goal_change(goal, change),
         "meal_targets": meal_targets(kcal),
         "tips": DISEASES[disease]["tips"] + ["Milk and yogurt in this chart are low-fat (the list's best "
                                               "choice). Meat is lean and skinless."],
         "source": SOURCE,
+        "condition_source": DISEASES[disease].get("source", ""),
         "disease": disease,
         "goal": goal,
     }
+
+
+# ---- Food choices for the diet history form: label -> word we look for in food names ----
+FOOD_CHOICES = {
+    "Roti / chapatti": "roti", "Bread": "bread", "Rice (chawal)": "rice", "Naan": "naan",
+    "Aloo (potato)": "aloo", "Oats / daliya": "oats", "Daal": "daal", "Chanay": "chanay",
+    "Rajma / lobia": "rajma", "Doodh (milk)": "milk", "Dahi (yogurt)": "dahi", "Lassi": "lassi",
+    "Anda (egg)": "egg", "Murgh (chicken)": "chicken", "Machli (fish)": "fish",
+    "Mutton": "mutton", "Beef": "beef", "Bhindi": "bhindi", "Palak / saag": "palak",
+    "Gobhi": "gobhi", "Lauki": "lauki", "Baingan": "baingan", "Kheera / salad": "kheera",
+    "Saib (apple)": "apple", "Kela (banana)": "banana", "Aam (mango)": "mango",
+    "Amrood (guava)": "amrood", "Kinnow / orange": "kinnow", "Khajoor (dates)": "khajoor",
+    "Badam (almonds)": "almond", "Moongphali (peanuts)": "peanut", "Desi ghee": "ghee",
+}
+
+
+def prefs_from_form(likes=(), dislikes=(), allergies=(), other_allergies="", diet_type="Non-vegetarian",
+                    budget="Medium", breakfast_time="8:00 AM"):
+    """Turn the form's choices into the prefs dictionary the chart uses.
+    A food that is both liked and disliked counts as disliked."""
+    like_words = [FOOD_CHOICES[f] for f in likes if f not in dislikes]
+    return {"likes": like_words, "dislikes": [FOOD_CHOICES[f] for f in dislikes],
+            "allergies": list(allergies),
+            "other_allergies": [w for w in other_allergies.split(",") if w.strip()],
+            "diet_type": diet_type, "budget": budget, "breakfast_time": breakfast_time}

@@ -357,3 +357,95 @@ def test_kidney_chart_has_no_lentils():
 def test_mixed_number_portion_reads_right():
     from fractions import Fraction
     assert any(r["amount"] == Fraction(5, 4) for r in EXCHANGE_FOODS)
+
+
+# ---------- Awish's feedback: steps, goal change, conditions, diet history ----------
+from calculators import feet_inches_to_cm, cm_to_feet_inches, bmr_steps, bmi_steps
+from diet_chart import (DISEASES, goal_change, allowed_goals, make_diet_plan, prefs_from_form,
+                        GOAL_STEPS)
+from recipe_library import RECIPES, suitable_recipes, ideas_for_meal
+
+
+def test_feet_inches():
+    assert feet_inches_to_cm(5, 4) == 162.6
+    assert cm_to_feet_inches(162.6) == (5, 4)
+
+
+def test_steps_match_calculators():
+    for formula in ("Mifflin-St Jeor", "Harris-Benedict"):
+        for g in ("Male", "Female"):
+            bmr = calculate_bmr(60, 165, 25, g, formula)
+            assert str(bmr) in bmr_steps(60, 165, 25, g, formula)[-1]
+    assert "22.0" in bmi_steps(60, 165)[-1]
+
+
+@pytest.mark.parametrize("step", [250, 300, 400, 500])
+def test_goal_change_steps(step):
+    assert goal_change("Lose weight", step) == -step
+    assert goal_change("Gain weight", step) == step
+    assert goal_change("Keep weight", step) == 0
+
+
+def test_goal_change_only_allowed_steps():
+    with pytest.raises(ValueError):
+        goal_change("Lose weight", 1000)
+
+
+def test_chart_uses_chosen_change():
+    p250 = make_diet_plan(2200, "Lose weight", "Healthy adult", change=250)
+    p500 = make_diet_plan(2200, "Lose weight", "Healthy adult", change=500)
+    assert p250["kcal"] == 1950 and p500["kcal"] == 1700
+
+
+def test_every_condition_has_a_source():
+    for name, d in DISEASES.items():
+        if name != "Healthy adult":
+            assert d.get("source"), name
+
+
+def test_cancer_no_weight_loss_and_enough_protein():
+    assert "Lose weight" not in allowed_goals("Cancer (general support)")
+    p = make_diet_plan(2000, "Keep weight", "Cancer (general support)", weight_kg=60)
+    assert p["grams"]["protein"] >= 60
+
+
+def test_pregnancy_still_blocks_weight_loss():
+    assert allowed_goals("Pregnancy (2nd/3rd trimester)") == ["Keep weight"]
+
+
+def _chart_text(plan):
+    return " ".join(str(it) for day in plan["days"].values() for items in day.values() for it in items).lower()
+
+
+def test_allergy_foods_never_in_chart_or_recipes():
+    prefs = prefs_from_form(likes=["Doodh (milk)", "Anda (egg)"], allergies=["Milk / dairy", "Egg"])
+    p = make_diet_plan(2000, "Keep weight", "Healthy adult", days=7, prefs=prefs)
+    text = _chart_text(p)
+    for word in ("milk", "dahi", "egg", "lassi", "doodh"):
+        assert word not in text, word
+    for r in suitable_recipes(prefs=prefs):
+        ing = " ".join(f"{i['food']} {i['food_roman']}" for i in r["ingredients"]).lower()
+        assert "egg" not in ing and "milk" not in ing and "dahi" not in ing, r["name"]
+
+
+def test_vegetarian_has_no_meat():
+    prefs = prefs_from_form(diet_type="Vegetarian (no meat, no eggs)")
+    text = _chart_text(make_diet_plan(2000, "Keep weight", "PCOS", days=7, prefs=prefs))
+    for word in ("chicken", "fish", "mutton", "beef", "egg"):
+        assert word not in text, word
+
+
+def test_liked_food_comes_first():
+    prefs = prefs_from_form(likes=["Kela (banana)"])
+    p = make_diet_plan(2000, "Keep weight", "Healthy adult", prefs=prefs)
+    assert "banana" in _chart_text(p)
+
+
+def test_breakfast_time_moves_meals():
+    p = make_diet_plan(2000, "Keep weight", "Healthy adult", prefs=prefs_from_form(breakfast_time="7:00 AM"))
+    assert p["times"]["Breakfast"] == "7:00 AM"
+
+
+def test_condition_plus_goal_together():
+    p = make_diet_plan(2200, "Lose weight", "PCOS", change=300)
+    assert p["kcal"] == 1900

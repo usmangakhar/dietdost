@@ -5,12 +5,15 @@ import os
 import streamlit as st
 from calculators import (check_body, calculate_bmi, bmi_category, BMI_STANDARDS,
                          healthy_weight_range, calculate_bmr, calculate_tdee, ACTIVITY_LEVELS,
-                         calculate_ibw, calculate_protein, protein_groups_for, PROTEIN_NEEDS)
+                         calculate_ibw, calculate_protein, protein_groups_for, PROTEIN_NEEDS,
+                         feet_inches_to_cm, cm_to_feet_inches, bmi_steps, bmr_steps, tdee_steps)
 from growth import (check_child, child_zscore, weight_for_height_zscore, is_implausible,
                     weight_status, height_status, wfh_status)
 from foods import search_foods, nutrients_for, get_categories, food_label, piece_text, grams_for
 from recipe import analyze_recipe
-from diet_chart import make_diet_plan, conditions_for, allowed_goals, MEAL_TIMES, MEAL_SHARES, meal_kcal, format_amount
+from diet_chart import (make_diet_plan, conditions_for, allowed_goals, MEAL_TIMES, MEAL_SHARES, meal_kcal,
+                        format_amount, DISEASES, GOAL_STEPS, goal_change, ALLERGY_WORDS, DIET_TYPE_WORDS,
+                        FOOD_CHOICES, prefs_from_form)
 from recipe_library import RECIPES, ideas_for_meal, why_not_suitable, suitable_recipes
 from exchange_list import ALL_GROUPS, EXCHANGES, EXCHANGE_FOODS, SOURCE, source_label
 from pdf_export import make_diet_pdf
@@ -48,6 +51,10 @@ def load_details():
             st.session_state[key] = value
         # Re-save the value so Streamlit keeps it even on pages without the input box
         st.session_state[key] = st.session_state[key]
+    # Height unit and the feet / inches boxes are kept the same way
+    for key in ("height_unit", "ft", "inch"):
+        if key in st.session_state:
+            st.session_state[key] = st.session_state[key]
 
 
 def clean_url():
@@ -57,6 +64,14 @@ def clean_url():
     for short in URL_KEYS.values():
         if short in st.query_params:
             del st.query_params[short]
+
+
+def show_steps(title, lines):
+    """The working of a calculation, line by line, always visible."""
+    rows = "".join(f'<div class="step"><span class="step-no">{i}</span>{line}</div>'
+                   for i, line in enumerate(lines, 1))
+    st.markdown(f'<div class="steps"><div class="steps-title">🧮 {title}</div>{rows}</div>',
+                unsafe_allow_html=True)
 
 
 def details():
@@ -70,11 +85,21 @@ def details_box():
     Returns True if the values look possible, otherwise shows the problems and returns False."""
     with st.container(border=True, key="details"):
         st.markdown('<div class="box-title">👤 Your details</div>', unsafe_allow_html=True)
-        c1, c2, c3, c4 = st.columns(4)
+        unit = st.radio("Height in", ["cm", "feet + inches"], horizontal=True, key="height_unit")
         # No min/max on the boxes: every value reaches our own check below, which shows
         # a clear red message (the browser's own message only shows on hover).
+        if unit == "cm":
+            c1, c2, c3, c4 = st.columns(4)
+            c2.number_input("Height (cm)", step=0.5, key="height")
+        else:
+            if "ft" not in st.session_state:          # start from the height in cm
+                st.session_state["ft"], st.session_state["inch"] = cm_to_feet_inches(st.session_state["height"])
+                st.session_state["ft"] = min(max(st.session_state["ft"], 4), 7)
+            c1, c2a, c2b, c3, c4 = st.columns([1, 0.5, 0.5, 1, 1])
+            feet = c2a.selectbox("Feet", [4, 5, 6, 7], key="ft")
+            inches = c2b.selectbox("Inches", list(range(12)), key="inch")
+            st.session_state["height"] = feet_inches_to_cm(feet, inches)   # the maths uses cm
         c1.number_input("Weight (kg)", step=0.5, key="weight")
-        c2.number_input("Height (cm)", step=0.5, key="height")
         c3.number_input("Age (years)", step=1, key="age",
                         help="These tools are for adults. For children 0 to 5 years use Child Growth.")
         c4.selectbox("Gender", ["Male", "Female"], key="gender")
@@ -204,6 +229,7 @@ def bmi_page():
              f'obese {cutoffs[2]:g}+. For adults 18+ only.</div></div>')
     card_row([card("Your BMI", bmi, "kg/m²", category, hint=f"Healthy weight: {low} to {high} kg"), scale],
              widths="minmax(0, 1fr) minmax(0, 2fr)")
+    show_steps("How we got your BMI", bmi_steps(weight, height))
 
 
 def calories_page():
@@ -226,6 +252,8 @@ def calories_page():
     card_row([card("BMR (at rest)", bmr, "kcal/day", hint=f"{formula} formula", accent="blue"),
               card("TDEE (with activity)", tdee, "kcal/day", accent="orange",
                    hint=f"BMR × {ACTIVITY_LEVELS[activity]}")])
+    show_steps("Step 1: BMR (calories at full rest)", bmr_steps(weight, height, age, gender, formula))
+    show_steps("Step 2: TDEE (calories with your activity)", tdee_steps(bmr, activity))
 
 
 def ideal_page():
@@ -471,8 +499,7 @@ def library_page():
             "Nutrients come from the Food Database.")
     with st.container(border=True):
         c1, c2, c3 = st.columns(3)
-        disease = c1.selectbox("Condition", ["Healthy adult", "Diabetes (Type 2)", "Hypertension",
-                                             "Pregnancy (2nd/3rd trimester)", "Kidney disease (not on dialysis)"])
+        disease = c1.selectbox("Condition", list(DISEASES))
         goal = c2.selectbox("Goal", ["Keep weight", "Lose weight", "Gain weight"])
         meal_type = c3.selectbox("Meal", ["All", "Breakfast", "Main", "Snack"])
         show_all = st.toggle("Also show recipes that don't suit this condition", value=False)
@@ -504,6 +531,38 @@ def library_page():
                 st.dataframe(rows, hide_index=True, width="stretch")
 
 
+def diet_history_form():
+    """The patient's diet history. Kept only while the page is open (not in the web address,
+    not saved anywhere). Returns the prefs dictionary for the chart."""
+    with st.container(border=True, key="history"):
+        st.markdown('<div class="box-title">🗒️ Diet history and food choices</div>', unsafe_allow_html=True)
+        st.caption("Kept only on this screen while you use it. Not saved and not in the web address. "
+                   "A refresh clears it.")
+        st.text_area("Usual day's food (what the patient eats now)", key="h_usual",
+                     placeholder="e.g. Breakfast: paratha + chai. Lunch: chawal + daal. Dinner: roti + salan.")
+        c1, c2 = st.columns(2)
+        likes = c1.multiselect("Likes", list(FOOD_CHOICES), key="h_likes",
+                               placeholder="Pick foods the patient likes")
+        dislikes = c2.multiselect("Dislikes (left out when possible)", list(FOOD_CHOICES), key="h_dislikes",
+                                  placeholder="Pick foods the patient doesn't eat")
+        c1, c2 = st.columns(2)
+        allergies = c1.multiselect("Allergies (always left out)", list(ALLERGY_WORDS), key="h_allergies",
+                                   placeholder="None")
+        other = c2.text_input("Other allergies (comma separated)", key="h_other",
+                              placeholder="e.g. brinjal, mango")
+        c1, c2, c3 = st.columns(3)
+        diet_type = c1.selectbox("Diet type", list(DIET_TYPE_WORDS), key="h_diet")
+        times = [f"{h}:{m:02d} AM" for h in (6, 7, 8, 9, 10) for m in (0, 30)]
+        breakfast = c2.selectbox("Breakfast time", times, index=times.index("8:00 AM"), key="h_breakfast",
+                                 help="The other 5 meal times follow from this.")
+        budget = c3.selectbox("Budget", ["Low", "Medium", "High"], index=1, key="h_budget",
+                              help="Low budget leaves out costly foods like fish and nuts when possible.")
+    clash = [f for f in likes if f in dislikes]
+    if clash:
+        st.info(f"ℹ️ {', '.join(clash)} is in both Likes and Dislikes, so we treat it as disliked.")
+    return prefs_from_form(likes, dislikes, allergies, other, diet_type, budget, breakfast)
+
+
 def diet_page():
     page_header("📋", "Diet Chart Generator", "Exchange list method, based on your details and condition")
     if not details_box():
@@ -513,19 +572,30 @@ def diet_page():
         c1, c2, c3 = st.columns(3)
         person_name = c1.text_input("Patient name", placeholder="e.g. Ayesha Faiz") or "Patient"
         disease = c2.selectbox("Condition", conditions_for(gender, age),
-                               help="Pregnancy is shown only for women aged 18 to 50.")
+                               help="Pregnancy is shown only for women aged 18 to 50. "
+                                    "Pick a condition and a weight goal together, e.g. PCOS + Lose weight.")
         # The goal starts from the BMI (South Asian cut-offs): lose if 23+, gain if under 18.5
         bmi = calculate_bmi(weight, height)
         suggested = "Lose weight" if bmi >= 23 else "Gain weight" if bmi < 18.5 else "Keep weight"
         goals = allowed_goals(disease)
         goal = c3.selectbox("Goal", goals, index=goals.index(suggested if suggested in goals else "Keep weight"),
                             help=f"Suggested from BMI {bmi} ({bmi_category(bmi, 'South Asian (WHO Asia)')}). "
-                                 "Weight loss or gain is not offered in pregnancy.")
-        c1, c2, c3 = st.columns(3)
+                                 "No weight loss in pregnancy or cancer.")
+        c1, c2, c3, c4 = st.columns(4)
         activity = c1.selectbox("Activity level", list(ACTIVITY_LEVELS.keys()))
         formula = c2.selectbox("BMR formula", ["Mifflin-St Jeor", "Harris-Benedict"],
                                help="Harris-Benedict is the revised 1984 version.")
-        days = c3.radio("Chart length", [1, 7], horizontal=True, format_func=lambda d: f"{d} day(s)")
+        if goal == "Keep weight":
+            change = GOAL_STEPS[0]
+            c3.selectbox("Calories to cut or add", ["None (keep weight)"], disabled=True)
+        else:
+            word = "cut" if goal == "Lose weight" else "add"
+            change = c3.selectbox(f"Calories to {word} a day", GOAL_STEPS,
+                                  format_func=lambda k: f"{k} kcal", key="goal_change",
+                                  help="Start small (250) and increase later if needed.")
+        days = c4.radio("Chart length", [1, 7], horizontal=True, format_func=lambda d: f"{d} day(s)")
+
+    prefs = diet_history_form()
 
     # Same calculators as before: BMR -> TDEE -> diet plan
     try:
@@ -534,12 +604,23 @@ def diet_page():
         st.error(f"⚠️ {e}")
         return
     tdee = calculate_tdee(bmr, activity)
-    plan = make_diet_plan(tdee, goal, disease, days, weight_kg=weight, gender=gender, age=age)
+    plan = make_diet_plan(tdee, goal, disease, days, weight_kg=weight, gender=gender, age=age,
+                          change=change, prefs=prefs)
     g, t = plan["grams"], plan["totals"]
-    # The whole chain in one line, so students can follow the maths
-    st.markdown(f'''<div class="chain">BMI <b>{bmi}</b> → BMR <b>{bmr}</b> kcal ({formula}) → TDEE <b>{tdee}</b> kcal
-        ({activity.split(" (")[0].lower()}) → {goal.lower()} → <b>{plan["kcal"]} kcal</b> a day →
-        6 meals (25 / 15 / 25 / 10 / 20 / 5 %)</div>''', unsafe_allow_html=True)
+
+    # Every step of the maths, so students can follow it
+    delta = goal_change(goal, change)
+    extra = DISEASES[disease]["extra_kcal"]
+    goal_line = f"Goal ({goal.lower()}): TDEE {tdee} {'−' if delta < 0 else '+'} {abs(delta)} kcal"
+    if extra:
+        goal_line += f" + {extra} kcal for {disease.split(' (')[0].lower()}"
+    goal_line += f" = {round(tdee + delta + extra)} kcal"
+    if plan["kcal"] != round(tdee + delta + extra):
+        goal_line += f" → kept within the safe range: {plan['kcal']} kcal"
+    show_steps("How we got your daily calories",
+               bmi_steps(weight, height)[-1:] + bmr_steps(weight, height, age, gender, formula)
+               + tdee_steps(bmr, activity) + [goal_line,
+               f"Shared over 6 meals: 25 / 15 / 25 / 10 / 20 / 5 % of {plan['kcal']} kcal"])
     for w in plan["warnings"]:
         st.warning(f"⚠️ {w}")
 
@@ -552,6 +633,7 @@ def diet_page():
     exchange_pills(plan["exchanges"])
 
     # Each day: all 6 meal cards in time order, same size, always visible
+    times = plan.get("times", MEAL_TIMES)
     for day, chart in plan["days"].items():
         st.markdown(f'<div class="day-title">📅 Day {day}</div>', unsafe_allow_html=True)
         cards = []
@@ -559,8 +641,9 @@ def diet_page():
             if not items:
                 continue
             target = plan["meal_targets"][meal]
-            ideas = [(r["name"], r["total"]["kcal"]) for r in ideas_for_meal(meal, target, disease, goal)]
-            cards.append(meal_card_html(meal, MEAL_TIMES[meal], items, target=target,
+            ideas = [(r["name"], r["total"]["kcal"])
+                     for r in ideas_for_meal(meal, target, disease, goal, prefs=prefs)]
+            cards.append(meal_card_html(meal, times[meal], items, target=target,
                                         actual=meal_kcal(items), share=MEAL_SHARES[meal], ideas=ideas))
         meal_grid(cards)
 
@@ -568,9 +651,29 @@ def diet_page():
         st.markdown("**💡 Tips for this condition**")
         for tip in plan["tips"]:
             st.markdown(f"- {tip}")
+        if plan.get("condition_source"):
+            st.caption(f"Source: {plan['condition_source']} · to be checked by a dietitian")
+
+    used = []
+    if prefs["allergies"] or prefs["other_allergies"]:
+        used.append("left out allergy foods (" + ", ".join(prefs["allergies"] + prefs["other_allergies"]) + ")")
+    if prefs["diet_type"] != "Non-vegetarian":
+        used.append(f"{prefs['diet_type'].split(' (')[0].lower()} foods only")
+    if prefs["dislikes"]:
+        used.append("skipped disliked foods where possible")
+    if prefs["likes"]:
+        used.append("put liked foods first")
+    if prefs["budget"] == "Low":
+        used.append("cheaper foods first")
+    if used:
+        st.info("🗒️ From the diet history we " + "; ".join(used) + ".")
 
     person = {"Name": person_name, "Age": f"{age} years", "Gender": gender,
               "Weight": f"{weight:g} kg", "Height": f"{height:g} cm"}
+    if prefs["diet_type"] != "Non-vegetarian":
+        person["Diet type"] = prefs["diet_type"].split(" (")[0]
+    if prefs["allergies"] or prefs["other_allergies"]:
+        person["Allergies"] = ", ".join(prefs["allergies"] + prefs["other_allergies"])
     st.download_button("⬇️ Download diet chart (PDF)", data=make_diet_pdf(plan, person),
                        file_name=f"diet_chart_{person_name}.pdf", mime="application/pdf",
                        type="primary")
