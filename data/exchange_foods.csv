@@ -1,0 +1,36 @@
+group,amount,singular,plural,when
+Milk,1,cup milk (240 ml),cups milk (240 ml each),any
+Milk,1,cup dahi,cups dahi,any
+Milk,1,cup lassi (no sugar),cups lassi (no sugar),any
+Vegetable,1/2,cup cooked sabzi,cups cooked sabzi,any
+Vegetable,1,"cup salad (kheera, tamatar)","cups salad (kheera, tamatar)",any
+Vegetable,1/2,cup cooked palak,cups cooked palak,any
+Vegetable,1/2,cup cooked bhindi,cups cooked bhindi,any
+Vegetable,1/2,cup cooked lauki,cups cooked lauki,any
+Vegetable,1,cup kheera salad,cups kheera salad,any
+Vegetable,1/2,cup cooked gobhi,cups cooked gobhi,any
+Fruit,1,small apple,small apples,any
+Fruit,1,small banana (kela),small bananas (kela),any
+Fruit,1,small amrood,small amroods,any
+Fruit,1,kinnow,kinnows,any
+Fruit,1,cup tarbooz,cups tarbooz,any
+Fruit,2,khajoor,khajoor,any
+Fruit,1,small nashpati (pear),small nashpati (pears),any
+Starch,1,small roti (30 g),small roti (30 g each),any
+Starch,1/3,cup boiled rice,cups boiled rice,not_breakfast
+Starch,1,slice bread,slices bread,any
+Starch,1/2,cup cooked daal,cups cooked daal,not_breakfast
+Starch,1,small boiled aloo,small boiled aloo,not_breakfast
+Starch,1/2,cup daliya (oats),cups daliya (oats),breakfast
+Meat,30,g cooked chicken,g cooked chicken,any
+Meat,1,egg,eggs,any
+Meat,30,g fish,g fish,any
+Meat,30,g mutton or beef,g mutton or beef,any
+Meat,30,g paneer,g paneer,any
+Fat,1,tsp oil or ghee,tsp oil or ghee,any
+Fat,6,almonds,almonds,any
+Fat,10,peanuts,peanuts,any
+Sugar,1/2,cup cooked sabudana,cups cooked sabudana,any
+Sugar,1,tbsp honey,tbsp honey,any
+Sugar,3,tsp sugar (in chai or sharbat),tsp sugar (in chai or sharbat),any
+Sugar,1,tbsp jam,tbsp jam,any

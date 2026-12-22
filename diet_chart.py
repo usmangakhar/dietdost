@@ -5,50 +5,14 @@
 import math
 from fractions import Fraction
 
-# ---- 1. Exchange lists: what ONE exchange gives ----
-EXCHANGES = {
-    #              carbs(g) protein(g) fat(g) kcal
-    "Milk":       {"carbs": 12, "protein": 8, "fat": 5, "kcal": 120},   # low-fat milk
-    "Vegetable":  {"carbs": 5,  "protein": 2, "fat": 0, "kcal": 25},
-    "Fruit":      {"carbs": 15, "protein": 0, "fat": 0, "kcal": 60},
-    "Starch":     {"carbs": 15, "protein": 3, "fat": 1, "kcal": 80},
-    "Meat":       {"carbs": 0,  "protein": 7, "fat": 5, "kcal": 75},    # medium-fat
-    "Fat":        {"carbs": 0,  "protein": 0, "fat": 5, "kcal": 45},
-    "Sugar":      {"carbs": 15, "protein": 0, "fat": 0, "kcal": 60},    # kidney diet only
-}
+# ---- 1. Exchange lists: read from data/exchange_groups.csv and data/exchange_foods.csv ----
+# (see exchange_list.py). To use Awish's UAF list, only those CSV files change.
+from exchange_list import EXCHANGES, EXCHANGE_FOODS, foods_for
 
-# What ONE exchange looks like: (amount, singular, plural). Rotates by day for 7-day charts.
-EXAMPLES = {
-    "Milk":      [(1, "cup milk (240 ml)", "cups milk (240 ml each)"), (1, "cup dahi", "cups dahi"),
-                  (1, "cup lassi (no sugar)", "cups lassi (no sugar)")],
-    "Vegetable": [(0.5, "cup cooked sabzi", "cups cooked sabzi"),
-                  (1, "cup salad (kheera, tamatar)", "cups salad (kheera, tamatar)"),
-                  (0.5, "cup cooked palak", "cups cooked palak"),
-                  (0.5, "cup cooked bhindi", "cups cooked bhindi"),
-                  (0.5, "cup cooked lauki", "cups cooked lauki"),
-                  (1, "cup kheera salad", "cups kheera salad"),
-                  (0.5, "cup cooked gobhi", "cups cooked gobhi")],
-    "Fruit":     [(1, "small apple", "small apples"), (1, "small banana (kela)", "small bananas (kela)"),
-                  (1, "small amrood", "small amroods"), (1, "kinnow", "kinnows"),
-                  (1, "cup tarbooz", "cups tarbooz"), (2, "khajoor", "khajoor"),
-                  (1, "small nashpati (pear)", "small nashpati (pears)")],
-    "Starch":    [(1, "small roti (30 g)", "small roti (30 g each)"),
-                  (Fraction(1, 3), "cup boiled rice", "cups boiled rice"),
-                  (1, "slice bread", "slices bread"), (0.5, "cup cooked daal", "cups cooked daal"),
-                  (1, "small boiled aloo", "small boiled aloo")],
-    "Breakfast starch": [(1, "small roti (30 g)", "small roti (30 g each)"),
-                         (1, "slice bread", "slices bread"),
-                         (0.5, "cup daliya (oats)", "cups daliya (oats)")],
-    "Meat":      [(30, "g cooked chicken", "g cooked chicken"), (1, "egg", "eggs"),
-                  (30, "g fish", "g fish"), (30, "g mutton or beef", "g mutton or beef"),
-                  (30, "g paneer", "g paneer")],
-    "Fat":       [(1, "tsp oil or ghee", "tsp oil or ghee"), (6, "almonds", "almonds"),
-                  (10, "peanuts", "peanuts")],
-    # Low-protein energy foods (kidney diet only)
-    "Sugar":     [(0.5, "cup cooked sabudana", "cups cooked sabudana"), (1, "tbsp honey", "tbsp honey"),
-                  (3, "tsp sugar (in chai or sharbat)", "tsp sugar (in chai or sharbat)"),
-                  (1, "tbsp jam", "tbsp jam")],
-}
+# Old name kept for other files: {"Milk": [(amount, singular, plural), ...], ...}
+EXAMPLES = {}
+for _row in EXCHANGE_FOODS:
+    EXAMPLES.setdefault(_row["group"], []).append((_row["amount"], _row["singular"], _row["plural"]))
 
 # ---- 2. Disease rules ----
 # carbs/protein/fat = % of calories. avoid = words; any example food with these words is left out.
@@ -95,18 +59,20 @@ def conditions_for(gender, age):
             if not (d.startswith("Pregnancy") and (gender != "Female" or not 18 <= age <= 50))]
 
 
-# ---- 3. Meals and which groups go in each (fractions add up to 1 for each group) ----
-MEALS = ["Breakfast", "Mid-morning", "Lunch", "Evening snack", "Dinner"]
-MEAL_TIMES = {"Breakfast": "8:00 AM", "Mid-morning": "11:00 AM", "Lunch": "1:30 PM",
-              "Evening snack": "5:00 PM", "Dinner": "8:30 PM"}
-MEAL_SPLIT = {
-    "Milk":      {"Breakfast": 0.5, "Evening snack": 0.5},
-    "Vegetable": {"Lunch": 0.5, "Dinner": 0.5},
-    "Fruit":     {"Breakfast": 0.3, "Mid-morning": 0.4, "Evening snack": 0.3},
-    "Starch":    {"Breakfast": 0.3, "Lunch": 0.35, "Dinner": 0.35},
-    "Meat":      {"Breakfast": 0.2, "Lunch": 0.4, "Dinner": 0.4},
-    "Fat":       {"Breakfast": 0.3, "Lunch": 0.35, "Dinner": 0.35},
-    "Sugar":     {"Breakfast": 0.25, "Mid-morning": 0.25, "Evening snack": 0.25, "Dinner": 0.25},
+# ---- 3. Six meals, each with a fixed share of the day's calories (from Awish's notes) ----
+MEAL_SHARES = {"Breakfast": 25, "Snack 1": 15, "Lunch": 25, "Snack 2": 10, "Dinner": 20, "Snack 3": 5}
+MEALS = list(MEAL_SHARES)
+MEAL_TIMES = {"Breakfast": "8:00 AM", "Snack 1": "11:00 AM", "Lunch": "1:30 PM",
+              "Snack 2": "5:00 PM", "Dinner": "8:00 PM", "Snack 3": "10:30 PM"}
+# Which exchange groups make sense in each meal
+# TODO: verify with teacher (which groups go in which meal)
+MEAL_GROUPS = {
+    "Breakfast": ["Milk", "Fruit", "Starch", "Meat", "Fat", "Sugar"],
+    "Snack 1":   ["Fruit", "Milk", "Starch", "Fat", "Sugar"],
+    "Lunch":     ["Vegetable", "Starch", "Meat", "Fat"],
+    "Snack 2":   ["Fruit", "Milk", "Starch", "Sugar"],
+    "Dinner":    ["Vegetable", "Starch", "Meat", "Fat"],
+    "Snack 3":   ["Milk", "Fruit"],          # light, before sleep
 }
 
 
@@ -140,7 +106,8 @@ def macro_grams(kcal, disease, weight_kg=None):
 
 
 def _sum(ex, nutrient):
-    return sum(n * EXCHANGES[g][nutrient] for g, n in ex.items())
+    total = round(sum(n * EXCHANGES[g][nutrient] for g, n in ex.items()), 1)
+    return int(total) if total == int(total) else total     # 254.0 -> 254
 
 
 def calculate_exchanges(grams, disease="Healthy adult", kcal=None):
@@ -155,9 +122,9 @@ def calculate_exchanges(grams, disease="Healthy adult", kcal=None):
           "Fruit": 3 + int(extra // 700)}
     if disease.startswith("Pregnancy"):
         ex["Milk"] = 3                                 # more calcium
-    ex["Starch"] = max(round((grams["carbs"] - _sum(ex, "carbs")) / 15), 0)
-    ex["Meat"] = max(round((grams["protein"] - _sum(ex, "protein")) / 7), 0)
-    ex["Fat"] = max(round((grams["fat"] - _sum(ex, "fat")) / 5), 0)
+    ex["Starch"] = max(round((grams["carbs"] - _sum(ex, "carbs")) / EXCHANGES["Starch"]["carbs"]), 0)
+    ex["Meat"] = max(round((grams["protein"] - _sum(ex, "protein")) / EXCHANGES["Meat"]["protein"]), 0)
+    ex["Fat"] = max(round((grams["fat"] - _sum(ex, "fat")) / EXCHANGES["Fat"]["fat"]), 0)
     # Rounding can leave the chart a little short: add starch until it reaches the target
     while kcal and _sum(ex, "kcal") < max(kcal - 40, MIN_KCAL):
         ex["Starch"] += 1
@@ -172,25 +139,78 @@ def kidney_exchanges(grams, kcal):
     protein = grams["protein"]
     ex = {"Milk": 1, "Vegetable": 3, "Fruit": 2}       # less phosphorus and potassium
     high_quality_needed = protein / 2 - ex["Milk"] * EXCHANGES["Milk"]["protein"]
-    ex["Meat"] = max(math.ceil(high_quality_needed / 7), 1)
-    ex["Starch"] = max(math.floor((protein - _sum(ex, "protein")) / 3), 0)
-    ex["Sugar"] = min(max(round((grams["carbs"] - _sum(ex, "carbs")) / 15), 0), 4)
+    ex["Meat"] = max(math.ceil(high_quality_needed / EXCHANGES["Meat"]["protein"]), 1)
+    ex["Starch"] = max(math.floor((protein - _sum(ex, "protein")) / EXCHANGES["Starch"]["protein"]), 0)
+    ex["Sugar"] = min(max(round((grams["carbs"] - _sum(ex, "carbs")) / EXCHANGES["Sugar"]["carbs"]), 0), 4)
     target_kcal = kcal if kcal else protein * 4 + grams["carbs"] * 4 + grams["fat"] * 9
     max_fat_g = target_kcal * 0.35 / 9
-    fat_by_kcal = (target_kcal - _sum(ex, "kcal")) / 45
-    fat_by_limit = (max_fat_g - _sum(ex, "fat")) / 5
+    fat_by_kcal = (target_kcal - _sum(ex, "kcal")) / EXCHANGES["Fat"]["kcal"]
+    fat_by_limit = (max_fat_g - _sum(ex, "fat")) / EXCHANGES["Fat"]["fat"]
     ex["Fat"] = max(math.floor(min(fat_by_kcal, fat_by_limit)), 0)
     return ex
 
 
-def split_into_meals(group, count):
-    """Share whole exchanges across meals so the total stays the same."""
-    raw = {meal: count * part for meal, part in MEAL_SPLIT[group].items()}
-    result = {meal: int(v) for meal, v in raw.items()}
-    leftover = count - sum(result.values())
-    # give leftovers to the meals that lost the most when rounding down
-    for meal in sorted(raw, key=lambda m: raw[m] - result[m], reverse=True)[:leftover]:
-        result[meal] += 1
+def meal_targets(kcal):
+    """{"Breakfast": 450, ...}: each meal's share of the day's calories."""
+    return {meal: round(kcal * share / 100) for meal, share in MEAL_SHARES.items()}
+
+
+MAIN_MEALS = ["Breakfast", "Lunch", "Dinner"]
+
+
+def _plan_cost(result, targets, exchanges):
+    """How far a meal plan is from what we want. Lower is better.
+    - each meal's calories far from its target (as a share, so small snacks count too)
+    - a main meal with no starch, or lunch/dinner with no meat (when there is enough meat)
+    - too much of one group in one meal"""
+    cost = 0
+    for meal in MEALS:
+        kcal = sum(n * EXCHANGES[g]["kcal"] for g, n in result[meal].items())
+        cost += ((kcal - targets[meal]) / targets[meal]) ** 2
+        # very big piles of one group in one meal are hard to eat: spread them a little
+        cost += 0.01 * sum(max(n - 3, 0) ** 2 for n in result[meal].values())
+    for meal in MAIN_MEALS:
+        if exchanges.get("Starch", 0) >= 3 and not result[meal].get("Starch"):
+            cost += 0.5
+    for meal in ["Lunch", "Dinner"]:
+        if exchanges.get("Meat", 0) >= 2 and not result[meal].get("Meat"):
+            cost += 0.5
+    return cost
+
+
+def split_into_meals(exchanges, kcal):
+    """Share the day's exchanges across the 6 meals so each meal gets close to its
+    calorie target. Step 1: a quick first plan. Step 2: keep moving one exchange to
+    another meal while that makes the plan better. Returns {meal: {group: count}}."""
+    targets = meal_targets(kcal)
+    result = {meal: {} for meal in MEALS}
+    # Step 1: each exchange goes to the allowed meal that is furthest below its target
+    for group in sorted((g for g, n in exchanges.items() for _ in range(n)),
+                        key=lambda g: -EXCHANGES[g]["kcal"]):
+        options = [m for m in MEALS if group in MEAL_GROUPS[m]]
+        best = max(options, key=lambda m: targets[m] - sum(
+            n * EXCHANGES[g]["kcal"] for g, n in result[m].items()))
+        result[best][group] = result[best].get(group, 0) + 1
+    # Step 2: improve by moving one exchange at a time
+    cost = _plan_cost(result, targets, exchanges)
+    improved = True
+    while improved:
+        improved = False
+        for source in MEALS:
+            for group in list(result[source]):
+                for dest in MEALS:
+                    if dest == source or group not in MEAL_GROUPS[dest] or not result[source].get(group):
+                        continue
+                    result[source][group] -= 1
+                    result[dest][group] = result[dest].get(group, 0) + 1
+                    new_cost = _plan_cost(result, targets, exchanges)
+                    if new_cost < cost - 1e-9:
+                        cost, improved = new_cost, True
+                    else:                                    # undo
+                        result[dest][group] -= 1
+                        result[source][group] += 1
+        for meal in MEALS:                                   # remove zeros
+            result[meal] = {g: n for g, n in result[meal].items() if n}
     return result
 
 
@@ -215,28 +235,34 @@ def portion_text(group, count, example):
 
 def examples_for(group, meal, disease):
     """Example foods for a group, without the foods this disease should avoid."""
-    key = "Breakfast starch" if group == "Starch" and meal == "Breakfast" else group
     avoid = DISEASES[disease]["avoid"]
-    ok = [e for e in EXAMPLES[key] if not any(word in e[1].lower() for word in avoid)]
-    return ok or EXAMPLES[key]
+    options = foods_for(group, meal)
+    ok = [e for e in options if not any(word in e[1].lower() for word in avoid)]
+    return ok or options
 
 
-def build_chart(exchanges, day=1, disease="Healthy adult"):
+GROUP_ORDER = ["Milk", "Starch", "Meat", "Vegetable", "Fruit", "Fat", "Sugar"]
+
+
+def build_chart(exchanges, day=1, disease="Healthy adult", kcal=None):
     """Returns {meal: [ {"count": 4, "group": "Starch", "portion": "4 small roti (30 g each)"}, ... ]}
     `day` (1-7) changes the example foods so each day looks different."""
-    per_group = {g: split_into_meals(g, n) for g, n in exchanges.items()}
+    per_meal = split_into_meals(exchanges, kcal or _sum(exchanges, "kcal"))
     chart = {}
     for i, meal in enumerate(MEALS):
         items = []
-        for group, meals in per_group.items():
-            n = meals.get(meal, 0)
-            if n > 0:
-                options = examples_for(group, meal, disease)
-                example = options[(day + i) % len(options)]
-                items.append({"count": n, "group": group,
-                              "portion": portion_text(group, n, example)})
+        for group in sorted(per_meal[meal], key=GROUP_ORDER.index):
+            n = per_meal[meal][group]
+            options = examples_for(group, meal, disease)
+            example = options[(day + i) % len(options)]
+            items.append({"count": n, "group": group, "portion": portion_text(group, n, example)})
         chart[meal] = items
     return chart
+
+
+def meal_kcal(items):
+    """Calories of one meal from its exchanges."""
+    return round(sum(it["count"] * EXCHANGES[it["group"]]["kcal"] for it in items))
 
 
 def item_text(item):
@@ -275,7 +301,8 @@ def make_diet_plan(tdee, goal, disease, days=1, weight_kg=None, gender=None, age
         "grams": grams,
         "exchanges": exchanges,
         "totals": totals,
-        "days": {d: build_chart(exchanges, d, disease) for d in range(1, days + 1)},
+        "days": {d: build_chart(exchanges, d, disease, kcal) for d in range(1, days + 1)},
+        "meal_targets": meal_targets(kcal),
         "tips": DISEASES[disease]["tips"],
         "disease": disease,
         "goal": goal,

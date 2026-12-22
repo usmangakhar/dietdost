@@ -72,8 +72,8 @@ def bmi_bar(bmi, cutoffs):
 # Colour for each exchange group (same colours as the PDF)
 GROUP_CLASS = {"Milk": "blue", "Vegetable": "green", "Fruit": "orange",
                "Starch": "amber", "Meat": "red", "Fat": "purple", "Sugar": "pink"}
-MEAL_ICONS = {"Breakfast": "🌅", "Mid-morning": "🍎", "Lunch": "🍛",
-              "Evening snack": "☕", "Dinner": "🌙"}
+MEAL_ICONS = {"Breakfast": "🌅", "Snack 1": "🍎", "Lunch": "🍛",
+              "Snack 2": "☕", "Dinner": "🍲", "Snack 3": "🌙"}
 
 
 def exchange_pills(exchanges):
@@ -84,21 +84,29 @@ def exchange_pills(exchanges):
     st.markdown(f'<div class="pill-row">{pills}</div>', unsafe_allow_html=True)
 
 
-def meal_card_html(meal, time, items):
-    """HTML for one meal card. items = [{"count": 2, "group": "Starch", "portion": "..."}]"""
+def meal_card_html(meal, time, items, target=None, actual=None, share=None, ideas=None):
+    """HTML for one meal card. items = [{"count": 2, "group": "Starch", "portion": "..."}]
+    target/actual = kcal for this meal, share = % of the day, ideas = [(recipe name, kcal), ...]"""
     rows = "".join(
         f'<div class="meal-item"><span class="dot {GROUP_CLASS[it["group"]]}"></span>'
         f'<b>{it["count"]}&nbsp;{it["group"]}</b><span class="ex">{it["portion"]}</span></div>'
         for it in items)
+    goal = ""
+    if target is not None:
+        goal = (f'<div class="meal-goal"><b>{actual} kcal</b><span>target {target} · {share}%</span></div>')
+    idea_html = ""
+    if ideas:
+        chips = "".join(f'<span class="idea">{name} · {kcal} kcal</span>' for name, kcal in ideas)
+        idea_html = f'<div class="ideas"><div class="ideas-head">🍽️ Recipe ideas</div>{chips}</div>'
     return f"""<div class="meal-card">
       <div class="meal-head"><span class="meal-icon">{MEAL_ICONS.get(meal, "🍽️")}</span>
-        <div><div class="meal-name">{meal}</div><div class="meal-time">{time}</div></div></div>
-      {rows}
+        <div><div class="meal-name">{meal}</div><div class="meal-time">{time}</div></div>{goal}</div>
+      {rows}{idea_html}
     </div>"""
 
 
-def meal_card(meal, time, items):
-    st.markdown(meal_card_html(meal, time, items), unsafe_allow_html=True)
+def meal_card(meal, time, items, **extra):
+    st.markdown(meal_card_html(meal, time, items, **extra), unsafe_allow_html=True)
 
 
 def details_summary(weight, height, age, gender):

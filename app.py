@@ -10,7 +10,8 @@ from growth import (check_child, child_zscore, weight_for_height_zscore, is_impl
                     weight_status, height_status, wfh_status)
 from foods import search_foods, nutrients_for, get_categories, food_label
 from recipe import analyze_recipe
-from diet_chart import make_diet_plan, conditions_for, allowed_goals, MEAL_TIMES
+from diet_chart import make_diet_plan, conditions_for, allowed_goals, MEAL_TIMES, MEAL_SHARES, meal_kcal
+from recipe_library import RECIPES, ideas_for_meal, why_not_suitable, suitable_recipes
 from pdf_export import make_diet_pdf
 from about import APP_NAME
 from ui import (load_css, page_header, result_card, feature_card, bmi_bar, exchange_pills,
@@ -141,7 +142,7 @@ def home_page():
         ("🥚", "Protein", "Daily need by group.", protein_pg),
         ("👶", "Child Growth", "WHO z-scores, 0 to 5 years.", child_pg),
         ("🍛", "Food Database", f"{n_foods} Pakistani foods.", food_pg),
-        ("🧾", "Recipe Analyzer", "Calories per serving.", recipe_pg),
+        ("🥗", "Recipe Library", "Ready recipes with calories.", library_pg),
         ("📋", "Diet Chart", "By condition, with PDF.", diet_pg),
     ]
     for start in range(0, len(tools), 4):
@@ -397,6 +398,45 @@ def recipe_page():
                f"Energy from carbs {split['Carbs']}%, protein {split['Protein']}%, fat {split['Fat']}%.")
 
 
+def library_page():
+    page_header("🥗", "Recipe Library", "Ready recipes with calories for the whole dish and for each ingredient")
+    st.info("📌 Starter recipes, **to be checked** by a dietitian. One serving each. "
+            "Nutrients come from the Food Database.")
+    with st.container(border=True):
+        c1, c2, c3 = st.columns(3)
+        disease = c1.selectbox("Condition", ["Healthy adult", "Diabetes (Type 2)", "Hypertension",
+                                             "Pregnancy (2nd/3rd trimester)", "Kidney disease (not on dialysis)"])
+        goal = c2.selectbox("Goal", ["Keep weight", "Lose weight", "Gain weight"])
+        meal_type = c3.selectbox("Meal", ["All", "Breakfast", "Main", "Snack"])
+        show_all = st.toggle("Also show recipes that don't suit this condition", value=False)
+
+    recipes = [r for r in RECIPES if meal_type == "All" or meal_type in r["meals"]]
+    if not show_all:
+        recipes = [r for r in recipes if not why_not_suitable(r, disease, goal)]
+    st.caption(f"{len(recipes)} recipe{'s' if len(recipes) != 1 else ''}")
+    for start in range(0, len(recipes), 2):
+        for col, r in zip(st.columns(2), recipes[start:start + 2]):
+            with col, st.container(border=True):
+                t = r["total"]
+                tags = "".join(f'<span class="tag">{m}</span>' for m in r["meals"])
+                reason = why_not_suitable(r, disease, goal)
+                st.markdown(f'''<div class="recipe-top"><b>{r["name"]}</b>
+                    <span class="recipe-macros">{r["name_roman"]}</span></div>
+                    <div class="recipe-top"><span class="recipe-kcal">{t["kcal"]} kcal</span>
+                    <span class="recipe-macros">C {t["carbs_g"]} g · P {t["protein_g"]} g · F {t["fat_g"]} g
+                    · {r["grams"]} g</span></div>
+                    {tags}<span class="tag check">{r["status"].split(" (")[0]}</span>''', unsafe_allow_html=True)
+                if reason:
+                    st.error(f"Not suitable: {reason}")
+                with st.expander("Ingredients (per ingredient)"):
+                    rows = [{"Ingredient": i["food"], "Grams": round(i["grams"]), "kcal": round(i["kcal"]),
+                             "Carbs (g)": i["carbs_g"], "Protein (g)": i["protein_g"], "Fat (g)": i["fat_g"]}
+                            for i in r["ingredients"]]
+                    rows.append({"Ingredient": "TOTAL", "Grams": r["grams"], "kcal": t["kcal"],
+                                 "Carbs (g)": t["carbs_g"], "Protein (g)": t["protein_g"], "Fat (g)": t["fat_g"]})
+                    st.dataframe(rows, hide_index=True, width="stretch")
+
+
 def diet_page():
     page_header("📋", "Diet Chart Generator", "Exchange list method, based on your details and condition")
     if not details_box():
@@ -407,9 +447,13 @@ def diet_page():
         person_name = c1.text_input("Patient name", value="Patient")
         disease = c2.selectbox("Condition", conditions_for(gender, age),
                                help="Pregnancy is shown only for women aged 18 to 50.")
+        # The goal starts from the BMI (South Asian cut-offs): lose if 23+, gain if under 18.5
+        bmi = calculate_bmi(weight, height)
+        suggested = "Lose weight" if bmi >= 23 else "Gain weight" if bmi < 18.5 else "Keep weight"
         goals = allowed_goals(disease)
-        goal = c3.selectbox("Goal", goals, index=goals.index("Keep weight"),
-                            help="Weight loss or gain is not offered in pregnancy.")
+        goal = c3.selectbox("Goal", goals, index=goals.index(suggested if suggested in goals else "Keep weight"),
+                            help=f"Suggested from BMI {bmi} ({bmi_category(bmi, 'South Asian (WHO Asia)')}). "
+                                 "Weight loss or gain is not offered in pregnancy.")
         c1, c2, _ = st.columns(3)
         activity = c1.selectbox("Activity level", list(ACTIVITY_LEVELS.keys()))
         days = c2.radio("Chart length", [1, 7], horizontal=True, format_func=lambda d: f"{d} day(s)")
@@ -423,6 +467,10 @@ def diet_page():
     tdee = calculate_tdee(bmr, activity)
     plan = make_diet_plan(tdee, goal, disease, days, weight_kg=weight, gender=gender, age=age)
     g, t = plan["grams"], plan["totals"]
+    # The whole chain in one line, so students can follow the maths
+    st.markdown(f'''<div class="chain">BMI <b>{bmi}</b> → BMR <b>{bmr}</b> kcal → TDEE <b>{tdee}</b> kcal
+        ({activity.split(" (")[0].lower()}) → {goal.lower()} → <b>{plan["kcal"]} kcal</b> a day →
+        6 meals (25 / 15 / 25 / 10 / 20 / 5 %)</div>''', unsafe_allow_html=True)
     for w in plan["warnings"]:
         st.warning(f"⚠️ {w}")
 
@@ -443,7 +491,11 @@ def diet_page():
                 cols = st.columns(2)
                 for col, meal in zip(cols, meals[start:start + 2]):
                     with col:
-                        meal_card(meal, MEAL_TIMES[meal], chart[meal])
+                        target = plan["meal_targets"][meal]
+                        ideas = [(r["name"], r["total"]["kcal"])
+                                 for r in ideas_for_meal(meal, target, disease, goal)]
+                        meal_card(meal, MEAL_TIMES[meal], chart[meal], target=target,
+                                  actual=meal_kcal(chart[meal]), share=MEAL_SHARES[meal], ideas=ideas)
 
     with st.container(border=True):
         st.markdown("**💡 Tips for this condition**")
@@ -467,12 +519,13 @@ protein_pg = st.Page(protein_page, title="Protein", icon="🥚", url_path="prote
 child_pg = st.Page(child_page, title="Child Growth", icon="👶", url_path="child-growth")
 food_pg = st.Page(food_page, title="Food Database", icon="🍛", url_path="foods")
 recipe_pg = st.Page(recipe_page, title="Recipe Analyzer", icon="🧾", url_path="recipe")
+library_pg = st.Page(library_page, title="Recipe Library", icon="🥗", url_path="recipes")
 diet_pg = st.Page(diet_page, title="Diet Chart", icon="📋", url_path="diet-chart")
 
 # The menu sits at the top, like a website. Pages are grouped into small drop-down lists.
 page = st.navigation({"": [home_pg, diet_pg],
                       "Calculators": [bmi_pg, calories_pg, ideal_pg, protein_pg, child_pg],
-                      "Food": [food_pg, recipe_pg]},
+                      "Food": [food_pg, library_pg, recipe_pg]},
                      position="top")
 page.run()
 save_details_to_url()

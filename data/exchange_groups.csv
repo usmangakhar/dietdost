@@ -1,0 +1,8 @@
+group,carbs_g,protein_g,fat_g,kcal,note,source
+Milk,12,8,5,120,Low-fat milk,Textbook estimate - replace with Awish's list
+Vegetable,5,2,0,25,Non-starchy vegetables,Textbook estimate - replace with Awish's list
+Fruit,15,0,0,60,,Textbook estimate - replace with Awish's list
+Starch,15,3,1,80,"Bread, cereals, rice, daal",Textbook estimate - replace with Awish's list
+Meat,0,7,5,75,Medium-fat meat,Textbook estimate - replace with Awish's list
+Fat,0,0,5,45,,Textbook estimate - replace with Awish's list
+Sugar,15,0,0,60,Low-protein energy foods (kidney diet only),Textbook estimate - replace with Awish's list

@@ -296,3 +296,23 @@ header[data-testid="stHeader"] { background: white; border-bottom: 1px solid var
 [class*="st-key-feat_"] [data-testid="stMarkdownContainer"], [class*="st-key-feat_"] .f-title { text-align: center; }
 [class*="st-key-feat_"] [data-testid="stPageLink"] > div { margin: 0 auto; }
 [class*="st-key-feat_"] [data-testid="stPageLink"] a { justify-content: center; width: 100%; }
+
+/* Meal target (top right of each meal card) and recipe ideas */
+.meal-goal { margin-left: auto; text-align: right; }
+.meal-goal b { display: block; color: var(--ink); font-size: 0.95rem; }
+.meal-goal span { font-size: 0.72rem; color: var(--grey); white-space: nowrap; }
+.ideas { margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
+.ideas-head { font-size: 0.75rem; font-weight: 700; color: var(--orange); text-transform: uppercase;
+              letter-spacing: 0.04em; margin-bottom: 0.3rem; }
+.idea { display: inline-block; background: var(--cream); color: var(--ink); border-radius: 999px;
+        padding: 0.2rem 0.7rem; font-size: 0.78rem; margin: 0 0.3rem 0.3rem 0; }
+
+/* Recipe library cards */
+.recipe-top { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+.recipe-kcal { font-size: 1.6rem; font-weight: 800; color: var(--orange); }
+.recipe-macros { color: var(--grey); font-size: 0.85rem; }
+.tag { display: inline-block; border: 1px solid var(--orange); color: var(--orange); border-radius: 999px;
+       padding: 0.05rem 0.6rem; font-size: 0.72rem; font-weight: 600; margin-right: 0.3rem; }
+.tag.check { border-color: #ffb300; color: #8d6e00; background: #fff8e1; }
+.chain { background: var(--cream); border-radius: 14px; padding: 0.7rem 1rem; font-size: 0.9rem; margin-bottom: 1rem; }
+.chain b { color: var(--orange); }

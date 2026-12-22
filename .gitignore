@@ -7,3 +7,4 @@ __pycache__/
 # Built from foods.csv by build_db.py
 data/smartdietpk.db
 .pytest_cache/
+data/*.db-journal

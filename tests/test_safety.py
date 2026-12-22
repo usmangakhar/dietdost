@@ -243,3 +243,55 @@ def test_recipe_too_many_grams_is_reported():
 def test_recipe_bad_servings(servings):
     with pytest.raises(ValueError):
         analyze_recipe([("Paratha", 100)], servings)
+
+
+# ---------- Awish's notes: 6 meals with fixed shares ----------
+from diet_chart import MEAL_SHARES, MEALS, meal_kcal
+from recipe_library import RECIPES, why_not_suitable, ideas_for_meal
+
+
+def test_six_meals_and_shares_add_up_to_100():
+    assert MEALS == ["Breakfast", "Snack 1", "Lunch", "Snack 2", "Dinner", "Snack 3"]
+    assert sum(MEAL_SHARES.values()) == 100
+
+
+@pytest.mark.parametrize("kcal", [1400, 1800, 2200, 2600, 3200])
+def test_each_meal_is_close_to_its_target(kcal):
+    plan = make_diet_plan(kcal, "Keep weight", "Healthy adult")
+    chart = plan["days"][1]
+    for meal, target in plan["meal_targets"].items():
+        # within 25% of the target, or within 60 kcal for the small snacks
+        assert abs(meal_kcal(chart[meal]) - target) <= max(0.25 * target, 60), (meal, target)
+
+
+def test_meals_keep_all_exchanges():
+    plan = make_diet_plan(2000, "Keep weight", "Diabetes (Type 2)", days=7)
+    for chart in plan["days"].values():
+        counted = {}
+        for items in chart.values():
+            for it in items:
+                counted[it["group"]] = counted.get(it["group"], 0) + it["count"]
+        assert counted == {g: n for g, n in plan["exchanges"].items() if n}
+
+
+# ---------- Recipe library ----------
+def test_recipe_total_is_sum_of_ingredients():
+    for r in RECIPES:
+        assert abs(sum(i["kcal"] for i in r["ingredients"]) - r["total"]["kcal"]) <= 1
+
+
+def test_kidney_recipes_avoid_its_foods():
+    kidney_ok = [r for r in RECIPES if not why_not_suitable(r, KIDNEY)]
+    assert kidney_ok, "there should be some kidney-friendly recipes"
+    avoid = DISEASES[KIDNEY]["avoid"]
+    for r in kidney_ok:
+        for i in r["ingredients"]:
+            text = f"{i['food']} {i['food_roman']}".lower()
+            assert not any(w in text for w in avoid), (r["name"], text)
+
+
+def test_recipe_ideas_fit_the_meal_and_condition():
+    for r in ideas_for_meal("Lunch", 450, "Diabetes (Type 2)", "Lose weight"):
+        assert "Main" in r["meals"]
+        assert not why_not_suitable(r, "Diabetes (Type 2)", "Lose weight")
+        assert abs(r["total"]["kcal"] - 450) <= 0.35 * 450

@@ -4,7 +4,7 @@ import os
 from datetime import date
 from fpdf import FPDF
 from fpdf.fonts import FontFace
-from diet_chart import MEAL_TIMES, item_text
+from diet_chart import MEAL_TIMES, MEAL_SHARES, item_text, meal_kcal
 from about import APP_NAME, AUTHOR
 
 FONT_DIR = os.path.join(os.path.dirname(__file__), "fonts")
@@ -186,7 +186,7 @@ def draw_day(pdf, day, chart):
             lines = "\n".join(item_text(it) for it in items)
             row = table.row()
             row.cell(MEAL_TIMES[meal])
-            row.cell(meal, style=FontFace(emphasis="BOLD"))
+            row.cell(f"{meal}\n{meal_kcal(items)} kcal ({MEAL_SHARES[meal]}%)", style=FontFace(emphasis="BOLD"))
             row.cell(lines)
     pdf.ln(2)
 
