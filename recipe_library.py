@@ -15,9 +15,9 @@ DATA = os.path.join(os.path.dirname(__file__), "data")
 # TODO: verify with teacher
 RECIPE_AVOID = {
     "Diabetes (Type 2)": ["sugar", "cheeni", "jalebi", "rice pudding", "honey", "shehad", "sweet lassi"],
-    "Hypertension": ["samosa", "pakora", "nihari"],
+    "Hypertension": ["samosa", "pakora", "nihari", "soy sauce", "ketchup", "cheddar"],
     "Kidney disease (not on dialysis)": ["chanay", "chickpea", "rajma", "lobia", "moongphali", "badam",
-                                         "paneer", "lentil"],
+                                         "paneer", "lentil", "sweet potato", "shakarkandi"],
     # TODO: verify with teacher (recipe rules for the new conditions)
     "Heart disease (CVD)": ["ghee", "milk (whole)", "whole milk", "paneer", "samosa", "pakora", "nihari"],
     "High cholesterol": ["ghee", "milk (whole)", "whole milk", "paneer", "samosa", "pakora", "nihari"],
@@ -26,17 +26,18 @@ RECIPE_AVOID = {
     "High uric acid (gout)": ["beef", "mutton", "gosht", "kaleji"],
     "Acidity / GERD": ["tomato", "tamatar", "samosa", "pakora", "ghee"],
 }
-GOAL_AVOID = {"Lose weight": ["paratha", "samosa", "pakora", "jalebi", "ghee"]}
+GOAL_AVOID = {"Lose weight": ["paratha", "samosa", "pakora", "jalebi", "ghee", "mayonnaise", "nihari"]}
 
 # Which recipe type fits each of the 6 meals
 MEAL_TYPE = {"Breakfast": "Breakfast", "Snack 1": "Snack", "Lunch": "Main",
              "Snack 2": "Snack", "Dinner": "Main", "Snack 3": "Snack"}
 
 
-def _food_by_name(name_en):
-    for food in search_foods(""):
-        if food["name_en"] == name_en:
-            return food
+def _food_by_name(name_en, _cache={}):
+    if not _cache:                                   # read the database once, not once per row
+        _cache.update({f["name_en"]: f for f in search_foods("")})
+    if name_en in _cache:
+        return _cache[name_en]
     raise ValueError(f"'{name_en}' is not in the food database (data/foods.csv).")
 
 
@@ -52,6 +53,7 @@ def load_recipes():
             values = nutrients_for(food, grams)
             recipe = recipes.setdefault(row["recipe"], {"name": row["recipe"], "ingredients": []})
             recipe["ingredients"].append({"food": food["name_en"], "food_roman": food["name_roman"],
+                                          "contains": food.get("contains") or "",
                                           "grams": grams, **values})
     result = []
     for name, recipe in recipes.items():
@@ -69,6 +71,12 @@ def load_recipes():
 RECIPES = load_recipes()
 
 
+def ingredient_text(ing):
+    """All the words we check for one ingredient, including hidden ones
+    (e.g. mayonnaise contains egg, bread crumbs contain wheat)."""
+    return f"{ing['food']} {ing['food_roman']} {ing.get('contains', '')}".lower()
+
+
 def why_not_suitable(recipe, disease="Healthy adult", goal="Keep weight", prefs=None):
     """Empty string if the recipe is fine, else the reason, e.g. 'has tamatar (kidney)'.
     prefs = the patient's diet history: allergies and diet type always rule a recipe out,
@@ -76,7 +84,7 @@ def why_not_suitable(recipe, disease="Healthy adult", goal="Keep weight", prefs=
     words = DISEASES.get(disease, {}).get("avoid", []) + RECIPE_AVOID.get(disease, [])
     never, rather_not, _ = preference_words(prefs)
     for ing in recipe["ingredients"]:
-        text = f"{ing['food']} {ing['food_roman']}".lower()
+        text = ingredient_text(ing)
         for word in never:
             if word in text:
                 return f"has {ing['food_roman'].lower()} (patient's allergy or diet type)"
@@ -112,3 +120,20 @@ def ideas_for_meal(meal, kcal_target, disease="Healthy adult", goal="Keep weight
 def good_for(recipe):
     """All conditions this recipe suits (for the Recipe Library tags)."""
     return [d for d in DISEASES if not why_not_suitable(recipe, d)]
+
+
+def recipe_options(meal, kcal_target, disease="Healthy adult", goal="Keep weight", prefs=None):
+    """Every suitable recipe for this meal, closest to the meal's calories first
+    (for the 'change recipe' box in the diet chart)."""
+    options = suitable_recipes(disease, goal, MEAL_TYPE[meal], prefs)
+    return sorted(options, key=lambda r: abs(r["total"]["kcal"] - kcal_target))
+
+
+def search_recipes(recipes, query):
+    """Recipes whose name, Roman Urdu name or any ingredient matches the search words."""
+    words = query.lower().split()
+    if not words:
+        return recipes
+    def text(r):
+        return " ".join([r["name"], r["name_roman"]] + [ingredient_text(i) for i in r["ingredients"]]).lower()
+    return [r for r in recipes if all(w in text(r) for w in words)]

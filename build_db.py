@@ -48,7 +48,9 @@ def build_database():
             fat_g      REAL,
             fiber_g    REAL,
             piece_name TEXT,          -- e.g. "almond" (empty if the food has no pieces)
-            piece_g    REAL           -- grams in ONE piece. TODO: verify with teacher
+            piece_g    REAL,          -- grams in ONE piece. TODO: verify with teacher
+            contains   TEXT,          -- hidden ingredients, e.g. "egg" in mayonnaise (for allergies)
+            source     TEXT           -- where the numbers come from
         )
     """)
 
@@ -57,10 +59,11 @@ def build_database():
         for row in csv.DictReader(f):
             cur.execute(
                 "INSERT INTO foods (name_en, name_roman, category, kcal, protein_g, carbs_g, fat_g, fiber_g, "
-                "piece_name, piece_g) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "piece_name, piece_g, contains, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (row["name_en"], row["name_roman"], row["category"], row["kcal"],
                  row["protein_g"], row["carbs_g"], row["fat_g"], row["fiber_g"],
-                 row.get("piece_name") or None, row.get("piece_g") or None),
+                 row.get("piece_name") or None, row.get("piece_g") or None,
+                 row.get("contains", ""), row.get("source", "")),
             )
 
     # Remember which CSV this database was built from (see database_is_current)

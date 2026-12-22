@@ -1,57 +1,97 @@
-name_en,name_roman,category,kcal,protein_g,carbs_g,fat_g,fiber_g,piece_name,piece_g
-Chapati (whole wheat roti),Roti,Grains,264,9,52,2.5,6,roti,40
-Naan,Naan,Grains,290,9,50,6,2,naan,90
-Paratha,Paratha,Grains,326,6.5,45,13,4,paratha,80
-White rice (boiled),Chawal,Grains,130,2.7,28,0.3,0.4,,
-Chicken biryani,Biryani,Mixed dishes,170,8,20,6.5,1,,
-Samosa (potato fried),Samosa,Snacks,300,5,32,17,2.5,samosa,60
-Red lentils (cooked),Daal masoor,Pulses,116,9,20,0.4,8,,
-Chickpeas (cooked),Chanay,Pulses,164,8.9,27,2.6,7.6,,
-Chicken breast (cooked),Murgh,Meat,165,31,0,3.6,0,,
-Beef (cooked),Gaye ka gosht,Meat,250,26,0,15,0,,
-Mutton (cooked),Bakra gosht,Meat,250,25,0,16.5,0,,
-Egg (boiled),Anda,Eggs,155,13,1.1,11,0,egg,50
-Milk (whole),Doodh,Dairy,61,3.2,4.8,3.3,0,glass,250
-Yogurt (whole milk),Dahi,Dairy,61,3.5,4.7,3.3,0,,
-Potato (boiled),Aloo,Vegetables,87,1.9,20,0.1,1.8,potato,150
-Spinach (cooked),Palak,Vegetables,23,3,3.8,0.3,2.4,,
-Okra (cooked),Bhindi,Vegetables,22,1.9,4.5,0.2,2.5,,
-Banana,Kela,Fruits,89,1.1,23,0.3,2.6,banana,100
-Apple,Saib,Fruits,52,0.3,14,0.2,2.4,apple,150
-Mango,Aam,Fruits,60,0.8,15,0.4,1.6,mango,200
-Guava,Amrood,Fruits,68,2.6,14,1,5.4,guava,100
-Orange (kinnow),Kinnow,Fruits,47,0.9,12,0.1,2.4,kinnow,130
-Dates,Khajoor,Fruits,277,1.8,75,0.2,6.7,date,8
-Ghee,Ghee,Fats and sugar,876,0,0,99.5,0,,
-Sugar,Cheeni,Fats and sugar,387,0,100,0,0,,
-Tea (with milk and sugar),Chai,Drinks,42,1.2,7,1,0,cup,150
-Sweet lassi,Lassi,Drinks,75,2.5,12,2,0,glass,250
-Haleem,Haleem,Mixed dishes,150,9,15,6,3,,
-Nihari,Nihari,Mixed dishes,180,14,4,12,0.5,,
-Chicken karahi,Karahi,Mixed dishes,190,17,4,12,1,,
-Potato meat curry,Aloo gosht,Mixed dishes,140,9,8,8,1,,
-Split chickpea lentils (cooked),Daal chana,Pulses,150,9,24,2,6,,
-Black gram lentils (cooked),Daal mash,Pulses,105,7.5,18,0.6,6,,
-Mung lentils (cooked),Daal moong,Pulses,105,7,19,0.4,7.6,,
-Kidney beans (cooked),Lobia rajma,Pulses,127,8.7,22.8,0.5,6.4,,
-Fish (cooked),Machli,Meat,130,22,0,4.5,0,,
-Pakora (fried),Pakora,Snacks,280,7,25,17,4,pakora,20
-Jalebi,Jalebi,Sweets,400,2,60,17,0.5,jalebi,25
-Rice pudding,Kheer,Sweets,140,4,21,4.5,0.2,,
-Paneer (Indian fresh cheese),Paneer,Dairy,265,18,3,21,0,,
-Peanuts,Moongphali,Nuts,567,26,16,49,8.5,peanut,0.6
-Almonds,Badam,Nuts,579,21,22,50,12.5,almond,1.2
-Cauliflower (cooked),Gobhi,Vegetables,23,1.8,4.1,0.5,2.3,,
-Peas (cooked),Matar,Vegetables,84,5.4,15.6,0.2,5.5,,
-Carrot (raw),Gajar,Vegetables,41,0.9,9.6,0.2,2.8,carrot,60
-Tomato,Tamatar,Vegetables,18,0.9,3.9,0.2,1.2,tomato,100
-Cucumber,Kheera,Vegetables,15,0.7,3.6,0.1,0.5,cucumber,200
-Onion,Pyaz,Vegetables,40,1.1,9.3,0.1,1.7,onion,110
-Watermelon,Tarbooz,Fruits,30,0.6,7.6,0.2,0.4,,
-Pomegranate,Anaar,Fruits,83,1.7,18.7,1.2,4,,
-Cooking oil,Tail,Fats and sugar,884,0,0,100,0,,
-Honey,Shehad,Fats and sugar,304,0.3,82,0,0.2,,
-Oats (dry),Jai,Grains,389,16.9,66,6.9,10.6,,
-Brown rice (boiled),Brown chawal,Grains,123,2.7,25.6,1,1.6,,
-Whole wheat bread,Atta double roti,Grains,247,13,41,3.4,7,slice,30
-Lettuce,Salad patta,Vegetables,15,1.4,2.9,0.2,1.3,,
+name_en,name_roman,category,kcal,protein_g,carbs_g,fat_g,fiber_g,piece_name,piece_g,contains,source
+Chapati (whole wheat roti),Roti,Grains,264,9,52,2.5,6,roti,40,,General food tables (to be checked)
+Naan,Naan,Grains,290,9,50,6,2,naan,90,wheat maida,General food tables (to be checked)
+Paratha,Paratha,Grains,326,6.5,45,13,4,paratha,80,wheat ghee,General food tables (to be checked)
+White rice (boiled),Chawal,Grains,130,2.7,28,0.3,0.4,,,,General food tables (to be checked)
+Chicken biryani,Biryani,Mixed dishes,170,8,20,6.5,1,,,rice,General food tables (to be checked)
+Samosa (potato fried),Samosa,Snacks,300,5,32,17,2.5,samosa,60,wheat maida aloo,General food tables (to be checked)
+Red lentils (cooked),Daal masoor,Pulses,116,9,20,0.4,8,,,,General food tables (to be checked)
+Chickpeas (cooked),Chanay,Pulses,164,8.9,27,2.6,7.6,,,,General food tables (to be checked)
+Chicken breast (cooked),Murgh,Meat,165,31,0,3.6,0,,,,General food tables (to be checked)
+Beef (cooked),Gaye ka gosht,Meat,250,26,0,15,0,,,,General food tables (to be checked)
+Mutton (cooked),Bakra gosht,Meat,250,25,0,16.5,0,,,,General food tables (to be checked)
+Egg (boiled),Anda,Eggs,155,13,1.1,11,0,egg,50,,General food tables (to be checked)
+Milk (whole),Doodh,Dairy,61,3.2,4.8,3.3,0,glass,250,,General food tables (to be checked)
+Yogurt (whole milk),Dahi,Dairy,61,3.5,4.7,3.3,0,,,,General food tables (to be checked)
+Potato (boiled),Aloo,Vegetables,87,1.9,20,0.1,1.8,potato,150,,General food tables (to be checked)
+Spinach (cooked),Palak,Vegetables,23,3,3.8,0.3,2.4,,,,General food tables (to be checked)
+Okra (cooked),Bhindi,Vegetables,22,1.9,4.5,0.2,2.5,,,,General food tables (to be checked)
+Banana,Kela,Fruits,89,1.1,23,0.3,2.6,banana,100,,General food tables (to be checked)
+Apple,Saib,Fruits,52,0.3,14,0.2,2.4,apple,150,,General food tables (to be checked)
+Mango,Aam,Fruits,60,0.8,15,0.4,1.6,mango,200,,General food tables (to be checked)
+Guava,Amrood,Fruits,68,2.6,14,1,5.4,guava,100,,General food tables (to be checked)
+Orange (kinnow),Kinnow,Fruits,47,0.9,12,0.1,2.4,kinnow,130,,General food tables (to be checked)
+Dates,Khajoor,Fruits,277,1.8,75,0.2,6.7,date,8,,General food tables (to be checked)
+Ghee,Ghee,Fats and sugar,876,0,0,99.5,0,,,,General food tables (to be checked)
+Sugar,Cheeni,Fats and sugar,387,0,100,0,0,,,,General food tables (to be checked)
+Tea (with milk and sugar),Chai,Drinks,42,1.2,7,1,0,cup,150,milk sugar,General food tables (to be checked)
+Sweet lassi,Lassi,Drinks,75,2.5,12,2,0,glass,250,dahi yogurt milk sugar,General food tables (to be checked)
+Haleem,Haleem,Mixed dishes,150,9,15,6,3,,,wheat beef gosht daal lentil,General food tables (to be checked)
+Nihari,Nihari,Mixed dishes,180,14,4,12,0.5,,,beef gosht wheat,General food tables (to be checked)
+Chicken karahi,Karahi,Mixed dishes,190,17,4,12,1,,,tomato tamatar,General food tables (to be checked)
+Potato meat curry,Aloo gosht,Mixed dishes,140,9,8,8,1,,,mutton gosht aloo,General food tables (to be checked)
+Split chickpea lentils (cooked),Daal chana,Pulses,150,9,24,2,6,,,,General food tables (to be checked)
+Black gram lentils (cooked),Daal mash,Pulses,105,7.5,18,0.6,6,,,,General food tables (to be checked)
+Mung lentils (cooked),Daal moong,Pulses,105,7,19,0.4,7.6,,,,General food tables (to be checked)
+Kidney beans (cooked),Lobia rajma,Pulses,127,8.7,22.8,0.5,6.4,,,,General food tables (to be checked)
+Fish (cooked),Machli,Meat,130,22,0,4.5,0,,,,General food tables (to be checked)
+Pakora (fried),Pakora,Snacks,280,7,25,17,4,pakora,20,besan gram flour,General food tables (to be checked)
+Jalebi,Jalebi,Sweets,400,2,60,17,0.5,jalebi,25,wheat maida sugar,General food tables (to be checked)
+Rice pudding,Kheer,Sweets,140,4,21,4.5,0.2,,,milk sugar,General food tables (to be checked)
+Paneer (Indian fresh cheese),Paneer,Dairy,265,18,3,21,0,,,,General food tables (to be checked)
+Peanuts,Moongphali,Nuts,567,26,16,49,8.5,peanut,0.6,,General food tables (to be checked)
+Almonds,Badam,Nuts,579,21,22,50,12.5,almond,1.2,,General food tables (to be checked)
+Cauliflower (cooked),Gobhi,Vegetables,23,1.8,4.1,0.5,2.3,,,,General food tables (to be checked)
+Peas (cooked),Matar,Vegetables,84,5.4,15.6,0.2,5.5,,,,General food tables (to be checked)
+Carrot (raw),Gajar,Vegetables,41,0.9,9.6,0.2,2.8,carrot,60,,General food tables (to be checked)
+Tomato,Tamatar,Vegetables,18,0.9,3.9,0.2,1.2,tomato,100,,General food tables (to be checked)
+Cucumber,Kheera,Vegetables,15,0.7,3.6,0.1,0.5,cucumber,200,,General food tables (to be checked)
+Onion,Pyaz,Vegetables,40,1.1,9.3,0.1,1.7,onion,110,,General food tables (to be checked)
+Watermelon,Tarbooz,Fruits,30,0.6,7.6,0.2,0.4,,,,General food tables (to be checked)
+Pomegranate,Anaar,Fruits,83,1.7,18.7,1.2,4,,,,General food tables (to be checked)
+Cooking oil,Tail,Fats and sugar,884,0,0,100,0,,,,General food tables (to be checked)
+Honey,Shehad,Fats and sugar,304,0.3,82,0,0.2,,,,General food tables (to be checked)
+Oats (dry),Jai,Grains,389,16.9,66,6.9,10.6,,,,General food tables (to be checked)
+Brown rice (boiled),Brown chawal,Grains,123,2.7,25.6,1,1.6,,,,General food tables (to be checked)
+Whole wheat bread,Atta double roti,Grains,247,13,41,3.4,7,slice,30,wheat,General food tables (to be checked)
+Lettuce,Salad patta,Vegetables,15,1.4,2.9,0.2,1.3,,,,General food tables (to be checked)
+Bell pepper (raw),Shimla mirch,Vegetables,20,0.9,4.6,0.2,1.7,,,,"USDA FoodData Central SR Legacy, FDC ID 170427 (Peppers, sweet, green, raw)"
+Green chili (raw),Hari mirch,Vegetables,40,2,9.5,0.2,1.5,,,,"USDA FoodData Central SR Legacy, FDC ID 170497 (Peppers, hot chili, green, raw)"
+Garlic,Lehsan,Vegetables,149,6.4,33.1,0.5,2.1,,,,"USDA FoodData Central SR Legacy, FDC ID 169230 (Garlic, raw)"
+Ginger,Adrak,Vegetables,80,1.8,17.8,0.8,2,,,,"USDA FoodData Central SR Legacy, FDC ID 169231 (Ginger root, raw)"
+Lemon juice,Leemu ka ras,Fruits,22,0.3,6.9,0.2,0.3,,,,"USDA FoodData Central SR Legacy, FDC ID 167747 (Lemon juice, raw)"
+Coriander leaves,Hara dhania,Vegetables,23,2.1,3.7,0.5,2.8,,,,"USDA FoodData Central SR Legacy, FDC ID 169997 (Coriander (cilantro) leaves, raw)"
+Mint leaves,Podina,Vegetables,44,3.3,8.4,0.7,6.8,,,,"USDA FoodData Central SR Legacy, FDC ID 173475 (Spearmint, fresh)"
+Bread crumbs (dry),Bread crumbs,Grains,395,13.3,72,5.3,4.5,,,wheat,"USDA FoodData Central SR Legacy, FDC ID 174928 (Bread, crumbs, dry, grated, plain)"
+All-purpose flour,Maida,Grains,364,10.3,76.3,1,2.7,,,wheat,"USDA FoodData Central SR Legacy, FDC ID 168894 (Wheat flour, white, all-purpose, enriched, bleached)"
+Whole wheat flour,Atta,Grains,340,13.2,72,2.5,10.7,,,wheat,"USDA FoodData Central SR Legacy, FDC ID 168893 (Wheat flour, whole-grain)"
+Semolina (dry),Suji,Grains,360,12.7,72.8,1.1,3.9,,,wheat,"USDA FoodData Central SR Legacy, FDC ID 169715 (Semolina, enriched)"
+Gram flour (chickpea),Besan,Pulses,387,22.4,57.8,6.7,10.8,,,,"USDA FoodData Central SR Legacy, FDC ID 174288 (Chickpea flour (besan))"
+Mayonnaise,Mayo,Fats and sugar,680,1,0.6,74.8,0,,,egg,"USDA FoodData Central SR Legacy, FDC ID 171009 (Salad dressing, mayonnaise, regular)"
+Tomato ketchup,Ketchup,Sauces,101,1,27.4,0.1,0.3,,,tomato tamatar sugar,"USDA FoodData Central SR Legacy, FDC ID 168556 (Catsup)"
+Soy sauce,Soy sauce,Sauces,53,8.1,4.9,0.6,0.8,,,wheat soy,"USDA FoodData Central SR Legacy, FDC ID 174277 (Soy sauce made from soy and wheat (shoyu))"
+Cheddar cheese,Cheese,Dairy,403,22.9,3.4,33.3,0,,,milk,"USDA FoodData Central SR Legacy, FDC ID 173414 (Cheese, cheddar)"
+Butter,Makhan,Fats and sugar,717,0.8,0.1,81.1,0,,,milk,"USDA FoodData Central SR Legacy, FDC ID 173410 (Butter, salted)"
+Egg (raw whole),Kacha anda,Eggs,143,12.6,0.7,9.5,0,,,,"USDA FoodData Central SR Legacy, FDC ID 171287 (Egg, whole, raw, fresh)"
+Minced beef (cooked),Qeema,Meat,250,25.9,0,15.4,0,,,gosht,"USDA FoodData Central SR Legacy, FDC ID 174032 (Beef, ground, 85% lean meat / 15% fat, patty, cooked, broiled)"
+Cabbage (raw),Band gobhi,Vegetables,25,1.3,5.8,0.1,2.5,,,,"USDA FoodData Central SR Legacy, FDC ID 169975 (Cabbage, raw)"
+Brinjal (cooked),Baingan,Vegetables,35,0.8,8.7,0.2,2.5,,,,"USDA FoodData Central SR Legacy, FDC ID 169229 (Eggplant, cooked, boiled, drained, without salt)"
+Bottle gourd (cooked),Lauki,Vegetables,15,0.6,3.7,0,1.2,,,,"USDA FoodData Central SR Legacy, FDC ID 169233 (Gourd, white-flowered (calabash), cooked, boiled, drained, without salt)"
+Mustard greens (cooked),Saag,Vegetables,26,2.6,4.5,0.5,2,,,,"USDA FoodData Central SR Legacy, FDC ID 169257 (Mustard greens, cooked, boiled, drained, without salt)"
+Turnip (cooked),Shaljam,Vegetables,22,0.7,5.1,0.1,2,,,,"USDA FoodData Central SR Legacy, FDC ID 170058 (Turnips, cooked, boiled, drained, without salt)"
+Green beans (cooked),Phali,Vegetables,35,1.9,7.9,0.3,3.2,,,,"USDA FoodData Central SR Legacy, FDC ID 169141 (Beans, snap, green, cooked, boiled, drained, without salt)"
+Sweet corn (cooked),Makai,Grains,96,3.4,21,1.5,2.4,,,,"USDA FoodData Central SR Legacy, FDC ID 169999 (Corn, sweet, yellow, cooked, boiled, drained, without salt)"
+Macaroni (cooked),Pasta,Grains,158,5.8,30.9,0.9,1.8,,,wheat,"USDA FoodData Central SR Legacy, FDC ID 169737 (Pasta, cooked, enriched, without added salt)"
+Vermicelli (dry),Seviyan,Grains,371,13,74.7,1.5,3.2,,,wheat,"USDA FoodData Central SR Legacy, FDC ID 169736 (Pasta, dry, enriched)"
+Low-fat milk (1%),Low-fat doodh,Dairy,42,3.4,5,1,0,,,,"USDA FoodData Central SR Legacy, FDC ID 170872 (Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D)"
+Low-fat yogurt (plain),Low-fat dahi,Dairy,63,5.2,7,1.6,0,,,,"USDA FoodData Central SR Legacy, FDC ID 170886 (Yogurt, plain, low fat)"
+Tuna fish (canned in water),Tuna machli,Meat,116,25.5,0,0.8,0,,,,"USDA FoodData Central SR Legacy, FDC ID 171986 (Fish, tuna, light, canned in water, without salt, drained solids)"
+Papaya,Papita,Fruits,43,0.5,10.8,0.3,1.7,,,,"USDA FoodData Central SR Legacy, FDC ID 169926 (Papayas, raw)"
+Grapes,Angoor,Fruits,69,0.7,18.1,0.2,0.9,,,,"USDA FoodData Central SR Legacy, FDC ID 174683 (Grapes, red or green (European type, such as Thompson seedless), raw)"
+Pear,Nashpati,Fruits,57,0.4,15.2,0.1,3.1,,,,"USDA FoodData Central SR Legacy, FDC ID 169118 (Pears, raw)"
+Sweet potato (baked),Shakarkandi,Vegetables,90,2,20.7,0.1,3.3,,,,"USDA FoodData Central SR Legacy, FDC ID 168483 (Sweet potato, cooked, baked in skin, flesh, without salt)"
+Peanut butter,Peanut butter,Nuts,588,21.9,24,49.5,5.7,,,moongphali,"USDA FoodData Central SR Legacy, FDC ID 174294 (Peanut Butter, smooth)"
+Walnuts,Akhrot,Nuts,654,15.2,13.7,65.2,6.7,,,,"USDA FoodData Central SR Legacy, FDC ID 170187 (Nuts, walnuts, english)"
+Bulgur (cooked),Daliya,Grains,83,3.1,18.6,0.2,4.5,,,wheat,"USDA FoodData Central SR Legacy, FDC ID 170287 (Bulgur, cooked)"
+Black tea (brewed),Chai patti,Drinks,1,0,0.3,0,0,,,,"USDA FoodData Central SR Legacy, FDC ID 173227 (Beverages, tea, black, brewed, prepared with tap water)"
+Raisins,Kishmish,Fruits,299,3.3,79.3,0.2,4.5,,,,"USDA FoodData Central SR Legacy, FDC ID 168165 (Raisins, dark, seedless)"

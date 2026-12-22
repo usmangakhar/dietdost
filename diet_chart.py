@@ -39,11 +39,12 @@ DISEASES = {
                                "Include milk or dahi 3 times a day."]},
     "Kidney disease (not on dialysis)": {
         "source": "KDOQI Clinical Practice Guideline for Nutrition in CKD 2020","carbs": None, "protein": None, "fat": 30, "extra_kcal": 0,
-                      "protein_per_kg": 0.7,   # middle of 0.6 to 0.8 g/kg
+                      "protein_per_kg": 0.6,   # KDOQI 2020: 0.55-0.6 g/kg (0.6-0.8 if diabetic)
                       "avoid": ["banana", "kela", "aloo", "tamatar", "khajoor", "almonds", "peanuts",
                                 "daal", "palak", "amrood", "kinnow", "bhindi", "orange", "mango",
                                 "walnut", "pistachio", "chanay", "rajma", "saag", "matar", "anaar"],
-                      "tips": ["Protein is limited to about 0.6 to 0.8 g per kg; at least half "
+                      "tips": ["Protein is limited to 0.55 to 0.6 g per kg (0.6 to 0.8 if the patient also has "
+                               "diabetes); at least half "
                                "should come from milk, egg, chicken or fish.",
                                "Limit salt, and high-potassium foods like banana, aloo, tamatar and palak.",
                                "Limit high-phosphorus foods like cola, nuts, daal and too much dairy."]},
@@ -180,25 +181,83 @@ def target_calories(tdee, goal, disease, change=500):
     return min(max(kcal, MIN_KCAL), MAX_KCAL)
 
 
-def macro_grams(kcal, disease, weight_kg=None):
+# ---- AMDR: the normal ranges for adults (Institute of Medicine DRI report, 2002/2005) ----
+AMDR = {"carbs": (45, 65), "protein": (10, 35), "fat": (20, 35)}
+KCAL_PER_G = {"carbs": 4, "protein": 4, "fat": 9}
+KIDNEY_PROTEIN_STEPS = [0.55, 0.6, 0.7, 0.8]     # g per kg (KDOQI 2020)
+
+
+def default_split(disease):
+    """The condition's suggested % of calories, e.g. {"carbs": 50, "protein": 20, "fat": 30}."""
+    rule = DISEASES[disease]
+    return {k: rule[k] for k in ("carbs", "protein", "fat")}
+
+
+def check_split(split, disease="Healthy adult"):
+    """(errors, notes). Errors stop the chart: the 3 must add up to 100.
+    Notes: a value outside the normal AMDR range (allowed, but shown)."""
+    if DISEASES[disease].get("protein_per_kg"):
+        return [], []                                # kidney: only fat is chosen, the rest follows
+    errors, notes = [], []
+    total = sum(split.values())
+    if total != 100:
+        errors.append(f"Carbs + protein + fat = {total}%. They must add up to 100%.")
+    for k, (low, high) in AMDR.items():
+        if not low <= split[k] <= high:
+            notes.append(f"{k.title()} {split[k]}% is outside the normal range ({low} to {high}%).")
+    return errors, notes
+
+
+def macro_grams(kcal, disease, weight_kg=None, split=None, protein_per_kg=None):
     """Turn calorie % into grams (carbs and protein 4 kcal/g, fat 9 kcal/g).
+    split = the % chosen by the dietitian (default: the condition's own split).
     Kidney: protein comes from body weight (g/kg), carbs fill the rest."""
     rule = DISEASES[disease]
-    fat = round(kcal * rule["fat"] / 100 / 9)
+    split = split or default_split(disease)
+    fat = round(kcal * split["fat"] / 100 / 9)
     if rule.get("protein_per_kg"):
         if weight_kg is None:
             raise ValueError("Body weight is needed for the kidney diet.")
-        protein = round(weight_kg * rule["protein_per_kg"])
+        per_kg = protein_per_kg or rule["protein_per_kg"]
+        if per_kg not in KIDNEY_PROTEIN_STEPS:
+            raise ValueError(f"Kidney protein must be one of {KIDNEY_PROTEIN_STEPS} g/kg.")
+        protein = round(weight_kg * per_kg)
         carbs = round((kcal - protein * 4 - fat * 9) / 4)
         return {"carbs": carbs, "protein": protein, "fat": fat}
-    protein = round(kcal * rule["protein"] / 100 / 4)
-    carbs = round(kcal * rule["carbs"] / 100 / 4)
+    errors, _ = check_split(split, disease)
+    if errors:
+        raise ValueError(errors[0])
+    protein = round(kcal * split["protein"] / 100 / 4)
+    carbs = round(kcal * split["carbs"] / 100 / 4)
     if rule.get("protein_min_per_kg") and weight_kg:
         need = round(weight_kg * rule["protein_min_per_kg"])
         if protein < need:                      # take the extra protein calories from carbs
             carbs -= need - protein
             protein = need
     return {"carbs": carbs, "protein": protein, "fat": fat}
+
+
+def macro_steps(kcal, grams, disease, split=None, weight_kg=None, protein_per_kg=None):
+    """The working from % to grams, line by line (like the BMI and BMR steps)."""
+    rule = DISEASES[disease]
+    split = split or default_split(disease)
+    if rule.get("protein_per_kg"):
+        per_kg = protein_per_kg or rule["protein_per_kg"]
+        fat_kcal = kcal * split["fat"] / 100
+        return [f"Fat: {kcal} × {split['fat']}% = {fat_kcal:.0f} kcal ÷ 9 = {grams['fat']} g",
+                f"Protein (kidney, by body weight): {weight_kg:g} kg × {per_kg} g/kg = {grams['protein']} g "
+                f"= {grams['protein'] * 4} kcal",
+                f"Carbs fill the rest: ({kcal} − {grams['protein'] * 4} − {grams['fat'] * 9}) ÷ 4 = "
+                f"{grams['carbs']} g"]
+    lines = []
+    for k, name in (("carbs", "Carbs"), ("protein", "Protein"), ("fat", "Fat")):
+        part = kcal * split[k] / 100
+        lines.append(f"{name}: {kcal} × {split[k]}% = {part:.0f} kcal ÷ {KCAL_PER_G[k]} = "
+                     f"{round(part / KCAL_PER_G[k])} g")
+    if grams["protein"] != round(kcal * split["protein"] / 100 / 4):
+        lines.append(f"Protein raised to the minimum for this condition: {grams['protein']} g "
+                     f"(carbs lowered to {grams['carbs']} g)")
+    return lines
 
 
 def _sum(ex, nutrient):
@@ -423,7 +482,7 @@ MAX_LENTILS = 4    # servings of daal/chanay a day (1/2 cup each)  TODO: verify 
 
 
 def make_diet_plan(tdee, goal, disease, days=1, weight_kg=None, gender=None, age=None,
-                   change=500, prefs=None):
+                   change=500, prefs=None, split=None, protein_per_kg=None):
     """Everything the app (or FastAPI later) needs, in one dictionary.
     If gender and age are given, the condition is checked against them.
     change = kcal a day to cut or add for the goal. prefs = the patient's diet history."""
@@ -431,7 +490,7 @@ def make_diet_plan(tdee, goal, disease, days=1, weight_kg=None, gender=None, age
         raise ValueError(f"'{disease}' does not fit a {age}-year-old {gender.lower()}.")
     kcal = target_calories(tdee, goal, disease, change)
     wanted = round(tdee + goal_change(goal, change) + DISEASES[disease]["extra_kcal"])
-    grams = macro_grams(kcal, disease, weight_kg)
+    grams = macro_grams(kcal, disease, weight_kg, split, protein_per_kg)
     exchanges = calculate_exchanges(grams, disease, kcal)
     warnings = []
     def has_food(group):
@@ -474,6 +533,8 @@ def make_diet_plan(tdee, goal, disease, days=1, weight_kg=None, gender=None, age
         "warnings": warnings,
         "kcal": kcal,
         "grams": grams,
+        "split": split or default_split(disease),
+        "macro_steps": macro_steps(kcal, grams, disease, split, weight_kg, protein_per_kg),
         "exchanges": exchanges,
         "totals": totals,
         "days": {d: build_chart(exchanges, d, disease, kcal, prefs) for d in range(1, days + 1)},

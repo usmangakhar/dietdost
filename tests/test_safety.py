@@ -32,10 +32,16 @@ def test_kidney_chart_has_no_foods_from_its_avoid_list():
 
 
 @pytest.mark.parametrize("weight", [45, 60, 70, 90, 110])
-def test_kidney_protein_is_0_6_to_0_8_g_per_kg(weight):
-    plan = make_diet_plan(2000, "Keep weight", KIDNEY, weight_kg=weight)
-    assert 0.6 <= plan["grams"]["protein"] / weight <= 0.8          # target
-    assert 0.6 <= plan["totals"]["protein"] / weight <= 0.8         # what the chart gives
+@pytest.mark.parametrize("per_kg", [0.55, 0.6, 0.7, 0.8])
+def test_kidney_protein_follows_chosen_g_per_kg(weight, per_kg):
+    # KDOQI 2020: 0.55-0.6 g/kg (0.6-0.8 with diabetes). Exchanges round, so allow 0.05 g/kg.
+    plan = make_diet_plan(2000, "Keep weight", KIDNEY, weight_kg=weight, protein_per_kg=per_kg)
+    assert plan["grams"]["protein"] == round(weight * per_kg)                 # target
+    assert abs(plan["totals"]["protein"] / weight - per_kg) <= 0.05          # what the chart gives
+
+
+def test_kidney_default_is_0_6_g_per_kg():
+    assert make_diet_plan(2000, "Keep weight", KIDNEY, weight_kg=60)["grams"]["protein"] == 36
 
 
 def test_kidney_at_least_half_protein_is_high_quality():
@@ -138,7 +144,7 @@ def test_food_search_spellings(query, expected):
 
 
 def test_egg_does_not_match_pomegranate():
-    assert [f["name_roman"] for f in search_foods("egg")] == ["Anda"]
+    assert sorted(f["name_roman"] for f in search_foods("egg")) == ["Anda", "Kacha anda"]
 
 
 # ---------- Medium 17: portions are clear ----------
@@ -449,3 +455,132 @@ def test_breakfast_time_moves_meals():
 def test_condition_plus_goal_together():
     p = make_diet_plan(2200, "Lose weight", "PCOS", change=300)
     assert p["kcal"] == 1900
+
+
+# ---------- Ready-made recipes (Awish: "bani banai recipes") ----------
+from recipe_library import recipe_options, search_recipes, why_not_suitable
+from foods import search_foods
+
+
+def test_about_100_recipes_with_totals():
+    assert len(RECIPES) >= 100
+    for r in RECIPES:
+        assert r["total"]["kcal"] > 0 and len(r["ingredients"]) >= 1
+        assert abs(sum(i["kcal"] for i in r["ingredients"]) - r["total"]["kcal"]) <= len(r["ingredients"])
+
+
+def test_every_food_has_a_source():
+    for f in search_foods(""):
+        assert f["source"], f["name_en"]
+
+
+def _recipe(name):
+    return next(r for r in RECIPES if r["name"] == name)
+
+
+@pytest.mark.parametrize("name, allergy", [
+    ("Chicken box patties", "Egg"), ("Chicken box patties", "Wheat / gluten"),
+    ("Chicken mayo sandwich", "Egg"), ("Doodh patti chai (less sugar)", "Milk / dairy"),
+    ("Chicken macaroni", "Wheat / gluten"), ("Suji halwa (small)", "Wheat / gluten"),
+    ("Suji halwa (small)", "Milk / dairy"), ("Haleem with naan", "Wheat / gluten"),
+    ("Apple with peanut butter", "Peanuts"), ("Tuna sandwich", "Fish"),
+    ("Seviyan with milk", "Tree nuts"), ("Cheese sandwich", "Milk / dairy"),
+])
+def test_hidden_allergens_are_caught(name, allergy):
+    assert why_not_suitable(_recipe(name), prefs={"allergies": [allergy]})
+
+
+@pytest.mark.parametrize("name", ["Nihari with naan", "Shami kabab (2 pieces)", "Aloo gosht with roti",
+                                  "Tuna pasta salad", "Vegetable omelette", "Chicken box patties"])
+def test_vegetarian_never_gets_meat_fish_or_egg(name):
+    assert why_not_suitable(_recipe(name), prefs={"diet_type": "Vegetarian (no meat, no eggs)"})
+
+
+def test_no_recipe_with_allergen_survives_any_allergy():
+    from diet_chart import ALLERGY_WORDS
+    from recipe_library import ingredient_text
+    for allergy, words in ALLERGY_WORDS.items():
+        for r in suitable_recipes(prefs={"allergies": [allergy]}):
+            text = " ".join(ingredient_text(i) for i in r["ingredients"])
+            assert not any(w in text for w in words), (allergy, r["name"])
+
+
+def test_kidney_recipes_have_no_avoid_foods():
+    for r in suitable_recipes("Kidney disease (not on dialysis)"):
+        text = " ".join(f"{i['food']} {i['food_roman']}".lower() for i in r["ingredients"])
+        for w in ("tamatar", "tomato", "aloo", "banana", "chickpea", "lentil", "sweet potato"):
+            assert w not in text, (r["name"], w)
+
+
+def test_recipe_options_closest_first_and_suitable():
+    opts = recipe_options("Lunch", 450, "Diabetes (Type 2)", "Lose weight",
+                          prefs={"allergies": ["Egg"]})
+    gaps = [abs(r["total"]["kcal"] - 450) for r in opts]
+    assert opts and gaps == sorted(gaps)
+    assert all("Main" in r["meals"] for r in opts)
+
+
+def test_recipe_search():
+    assert any(r["name"] == "Chicken box patties" for r in search_recipes(RECIPES, "box patties"))
+    assert search_recipes(RECIPES, "zzzz") == []
+
+
+def test_usda_foods_name_their_fdc_id():
+    for f in search_foods(""):
+        if f["source"].startswith("USDA"):
+            assert "FDC ID" in f["source"], f["name_en"]
+    for r in EXCHANGE_FOODS:
+        if r["source"].startswith("USDA"):
+            assert "FDC ID" in r["source"], r
+
+
+# ---------- Awish: AMDR and MNT ----------
+from diet_chart import AMDR, check_split, macro_grams, default_split
+from mnt import MNT, mnt_card, LINKS
+
+
+def test_amdr_ranges():
+    assert AMDR == {"carbs": (45, 65), "protein": (10, 35), "fat": (20, 35)}
+
+
+def test_split_must_add_to_100():
+    errors, _ = check_split({"carbs": 50, "protein": 20, "fat": 20})
+    assert errors
+    with pytest.raises(ValueError):
+        macro_grams(2000, "Healthy adult", split={"carbs": 50, "protein": 20, "fat": 20})
+
+
+def test_outside_amdr_is_a_note_not_an_error():
+    errors, notes = check_split({"carbs": 40, "protein": 25, "fat": 35})
+    assert not errors and notes
+
+
+def test_chosen_split_gives_grams():
+    g = macro_grams(1800, "Healthy adult", split={"carbs": 50, "protein": 20, "fat": 30})
+    assert g == {"carbs": 225, "protein": 90, "fat": 60}
+
+
+def test_chart_uses_chosen_split():
+    p = make_diet_plan(1800, "Keep weight", "Healthy adult", split={"carbs": 50, "protein": 20, "fat": 30})
+    assert p["grams"]["carbs"] == 225 and "1800 × 50% = 900 kcal ÷ 4 = 225 g" in p["macro_steps"][0]
+
+
+def test_every_condition_starts_inside_its_own_split():
+    for d in DISEASES:
+        if not DISEASES[d].get("protein_per_kg"):
+            assert sum(default_split(d).values()) == 100, d
+
+
+def test_every_condition_has_an_mnt_card_with_a_source():
+    for d in DISEASES:
+        card = mnt_card(d)
+        assert card["targets"] and card["links"], d
+        for title, url in card["links"]:
+            assert url.startswith("https://")
+
+
+def test_mnt_avoid_matches_chart_and_recipes():
+    from recipe_library import RECIPE_AVOID
+    for d in DISEASES:
+        avoid = mnt_card(d)["avoid"]
+        assert set(DISEASES[d]["avoid"]) <= set(avoid) and set(RECIPE_AVOID.get(d, [])) <= set(avoid), d

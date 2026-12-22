@@ -62,3 +62,488 @@ Boiled egg with kheera,Egg (boiled),50
 Boiled egg with kheera,Cucumber,80
 Warm doodh,Milk (whole),200
 Roasted moongphali,Peanuts,20
+Vegetable omelette,Egg (raw whole),100
+Vegetable omelette,Onion,20
+Vegetable omelette,Tomato,20
+Vegetable omelette,Bell pepper (raw),15
+Vegetable omelette,Green chili (raw),3
+Vegetable omelette,Coriander leaves,3
+Vegetable omelette,Cooking oil,5
+Omelette with roti,Egg (raw whole),100
+Omelette with roti,Onion,15
+Omelette with roti,Tomato,15
+Omelette with roti,Green chili (raw),3
+Omelette with roti,Cooking oil,5
+Omelette with roti,Chapati (whole wheat roti),40
+Cheese omelette with toast,Egg (raw whole),100
+Cheese omelette with toast,Cheddar cheese,15
+Cheese omelette with toast,Butter,5
+Cheese omelette with toast,Whole wheat bread,56
+Boiled eggs with toast,Egg (boiled),100
+Boiled eggs with toast,Whole wheat bread,56
+Anda paratha,Paratha,80
+Anda paratha,Egg (raw whole),50
+Anda paratha,Cooking oil,5
+Aloo paratha (less oil),Whole wheat flour,60
+Aloo paratha (less oil),Potato (boiled),60
+Aloo paratha (less oil),Onion,10
+Aloo paratha (less oil),Green chili (raw),2
+Aloo paratha (less oil),Coriander leaves,2
+Aloo paratha (less oil),Cooking oil,7
+Daliya with milk,Bulgur (cooked),150
+Daliya with milk,Low-fat milk (1%),120
+Daliya with milk,Dates,15
+Daliya with milk,Almonds,5
+Oats with banana and honey,Oats (dry),40
+Oats with banana and honey,Low-fat milk (1%),200
+Oats with banana and honey,Banana,60
+Oats with banana and honey,Honey,7
+Oats with dahi and apple,Oats (dry),40
+Oats with dahi and apple,Low-fat yogurt (plain),100
+Oats with dahi and apple,Apple,70
+Oats with dahi and apple,Walnuts,7
+Peanut butter toast with banana,Whole wheat bread,56
+Peanut butter toast with banana,Peanut butter,16
+Peanut butter toast with banana,Banana,60
+Suji halwa (small),Semolina (dry),25
+Suji halwa (small),Ghee,10
+Suji halwa (small),Sugar,15
+Suji halwa (small),Milk (whole),60
+Suji halwa (small),Almonds,5
+Chanay with naan,Chickpeas (cooked),120
+Chanay with naan,Onion,15
+Chanay with naan,Tomato,20
+Chanay with naan,Cooking oil,8
+Chanay with naan,Naan,60
+Besan chilla,Gram flour (chickpea),40
+Besan chilla,Onion,15
+Besan chilla,Tomato,15
+Besan chilla,Green chili (raw),3
+Besan chilla,Coriander leaves,3
+Besan chilla,Cooking oil,5
+Moong daal chilla,Mung lentils (cooked),100
+Moong daal chilla,Onion,10
+Moong daal chilla,Green chili (raw),2
+Moong daal chilla,Cooking oil,5
+Paneer bhurji with roti,Paneer (Indian fresh cheese),60
+Paneer bhurji with roti,Onion,20
+Paneer bhurji with roti,Tomato,20
+Paneer bhurji with roti,Green chili (raw),3
+Paneer bhurji with roti,Cooking oil,5
+Paneer bhurji with roti,Chapati (whole wheat roti),40
+Anda bhurji with roti,Egg (raw whole),100
+Anda bhurji with roti,Onion,20
+Anda bhurji with roti,Tomato,25
+Anda bhurji with roti,Green chili (raw),3
+Anda bhurji with roti,Cooking oil,5
+Anda bhurji with roti,Chapati (whole wheat roti),40
+Seviyan with milk,Vermicelli (dry),20
+Seviyan with milk,Milk (whole),150
+Seviyan with milk,Sugar,10
+Seviyan with milk,Almonds,5
+Seviyan with milk,Raisins,5
+Cheese sandwich,Whole wheat bread,56
+Cheese sandwich,Cheddar cheese,20
+Cheese sandwich,Tomato,20
+Cheese sandwich,Cucumber,20
+Cheese sandwich,Butter,5
+Chicken mayo sandwich,Whole wheat bread,56
+Chicken mayo sandwich,Chicken breast (cooked),50
+Chicken mayo sandwich,Mayonnaise,10
+Chicken mayo sandwich,Lettuce,10
+Chicken mayo sandwich,Cucumber,20
+Tuna sandwich,Whole wheat bread,56
+Tuna sandwich,Tuna fish (canned in water),50
+Tuna sandwich,Mayonnaise,10
+Tuna sandwich,Onion,10
+Tuna sandwich,Lettuce,10
+Fruit yogurt bowl,Low-fat yogurt (plain),150
+Fruit yogurt bowl,Apple,70
+Fruit yogurt bowl,Banana,50
+Fruit yogurt bowl,Honey,5
+Namkeen lassi,Yogurt (whole milk),150
+Namkeen lassi,Mint leaves,2
+Doodh patti chai (less sugar),Black tea (brewed),150
+Doodh patti chai (less sugar),Milk (whole),100
+Doodh patti chai (less sugar),Sugar,5
+Chai with toast,Black tea (brewed),100
+Chai with toast,Milk (whole),50
+Chai with toast,Sugar,5
+Chai with toast,Whole wheat bread,28
+Chai with toast,Butter,5
+Banana date shake (no sugar),Low-fat milk (1%),200
+Banana date shake (no sugar),Banana,100
+Banana date shake (no sugar),Dates,10
+Mango shake (less sugar),Milk (whole),200
+Mango shake (less sugar),Mango,100
+Mango shake (less sugar),Sugar,5
+Chicken karahi with roti,Chicken breast (cooked),100
+Chicken karahi with roti,Tomato,60
+Chicken karahi with roti,Onion,20
+Chicken karahi with roti,Ginger,3
+Chicken karahi with roti,Garlic,3
+Chicken karahi with roti,Green chili (raw),5
+Chicken karahi with roti,Cooking oil,10
+Chicken karahi with roti,Chapati (whole wheat roti),80
+Chicken salan with chawal,Chicken breast (cooked),90
+Chicken salan with chawal,Onion,30
+Chicken salan with chawal,Tomato,40
+Chicken salan with chawal,Garlic,3
+Chicken salan with chawal,Ginger,3
+Chicken salan with chawal,Cooking oil,10
+Chicken salan with chawal,White rice (boiled),150
+Chicken pulao,White rice (boiled),150
+Chicken pulao,Chicken breast (cooked),70
+Chicken pulao,Onion,20
+Chicken pulao,Cooking oil,8
+Chicken pulao,Yogurt (whole milk),20
+Chicken biryani (home),White rice (boiled),180
+Chicken biryani (home),Chicken breast (cooked),80
+Chicken biryani (home),Onion,25
+Chicken biryani (home),Tomato,30
+Chicken biryani (home),Yogurt (whole milk),30
+Chicken biryani (home),Cooking oil,12
+Chicken biryani (home),Potato (boiled),30
+Chicken tikka with salad and roti,Chicken breast (cooked),100
+Chicken tikka with salad and roti,Yogurt (whole milk),20
+Chicken tikka with salad and roti,Lemon juice,5
+Chicken tikka with salad and roti,Cooking oil,5
+Chicken tikka with salad and roti,Cucumber,50
+Chicken tikka with salad and roti,Onion,20
+Chicken tikka with salad and roti,Chapati (whole wheat roti),40
+Chicken shashlik with rice,Chicken breast (cooked),100
+Chicken shashlik with rice,Bell pepper (raw),50
+Chicken shashlik with rice,Onion,40
+Chicken shashlik with rice,Tomato,40
+Chicken shashlik with rice,Tomato ketchup,10
+Chicken shashlik with rice,Cooking oil,8
+Chicken shashlik with rice,White rice (boiled),120
+Chicken jalfrezi with roti,Chicken breast (cooked),90
+Chicken jalfrezi with roti,Bell pepper (raw),40
+Chicken jalfrezi with roti,Onion,30
+Chicken jalfrezi with roti,Tomato,40
+Chicken jalfrezi with roti,Tomato ketchup,5
+Chicken jalfrezi with roti,Cooking oil,8
+Chicken jalfrezi with roti,Chapati (whole wheat roti),80
+Chicken handi with roti,Chicken breast (cooked),90
+Chicken handi with roti,Yogurt (whole milk),40
+Chicken handi with roti,Tomato,40
+Chicken handi with roti,Onion,20
+Chicken handi with roti,Cooking oil,10
+Chicken handi with roti,Chapati (whole wheat roti),80
+Chicken palak with roti,Chicken breast (cooked),80
+Chicken palak with roti,Spinach (cooked),150
+Chicken palak with roti,Onion,20
+Chicken palak with roti,Cooking oil,8
+Chicken palak with roti,Chapati (whole wheat roti),80
+Shami kabab (2 pieces),Minced beef (cooked),50
+Shami kabab (2 pieces),Split chickpea lentils (cooked),30
+Shami kabab (2 pieces),Egg (raw whole),15
+Shami kabab (2 pieces),Onion,10
+Shami kabab (2 pieces),Cooking oil,8
+Chicken box patties,Chicken breast (cooked),50
+Chicken box patties,Bell pepper (raw),15
+Chicken box patties,Onion,10
+Chicken box patties,Tomato ketchup,8
+Chicken box patties,Mayonnaise,5
+Chicken box patties,Bread crumbs (dry),15
+Chicken box patties,Egg (raw whole),15
+Chicken box patties,All-purpose flour,10
+Chicken box patties,Cooking oil,10
+Chicken roll paratha,Paratha,80
+Chicken roll paratha,Chicken breast (cooked),60
+Chicken roll paratha,Onion,15
+Chicken roll paratha,Mayonnaise,10
+Chicken roll paratha,Tomato ketchup,5
+Chicken roll paratha,Lettuce,10
+Chicken shawarma (home),Naan,60
+Chicken shawarma (home),Chicken breast (cooked),70
+Chicken shawarma (home),Lettuce,15
+Chicken shawarma (home),Tomato,20
+Chicken shawarma (home),Cucumber,20
+Chicken shawarma (home),Mayonnaise,10
+Chicken shawarma (home),Yogurt (whole milk),15
+Chicken burger (home),Whole wheat bread,56
+Chicken burger (home),Chicken breast (cooked),80
+Chicken burger (home),Lettuce,15
+Chicken burger (home),Tomato,20
+Chicken burger (home),Mayonnaise,10
+Chicken burger (home),Cheddar cheese,15
+Chicken macaroni,Macaroni (cooked),150
+Chicken macaroni,Chicken breast (cooked),60
+Chicken macaroni,Bell pepper (raw),30
+Chicken macaroni,Cabbage (raw),30
+Chicken macaroni,Carrot (raw),20
+Chicken macaroni,Soy sauce,10
+Chicken macaroni,Tomato ketchup,10
+Chicken macaroni,Cooking oil,8
+Chicken corn soup,Chicken breast (cooked),40
+Chicken corn soup,Sweet corn (cooked),40
+Chicken corn soup,Egg (raw whole),20
+Chicken corn soup,All-purpose flour,5
+Chicken corn soup,Soy sauce,5
+Chicken vegetable soup,Chicken breast (cooked),40
+Chicken vegetable soup,Carrot (raw),20
+Chicken vegetable soup,Cabbage (raw),20
+Chicken vegetable soup,Peas (cooked),20
+Chicken vegetable soup,Ginger,2
+Chicken vegetable soup,Garlic,2
+Chicken fried rice,White rice (boiled),180
+Chicken fried rice,Chicken breast (cooked),50
+Chicken fried rice,Egg (raw whole),25
+Chicken fried rice,Bell pepper (raw),20
+Chicken fried rice,Soy sauce,8
+Chicken fried rice,Cooking oil,8
+Egg fried rice,White rice (boiled),180
+Egg fried rice,Egg (raw whole),50
+Egg fried rice,Cabbage (raw),30
+Egg fried rice,Carrot (raw),20
+Egg fried rice,Peas (cooked),20
+Egg fried rice,Soy sauce,8
+Egg fried rice,Cooking oil,8
+Chicken salad bowl,Chicken breast (cooked),90
+Chicken salad bowl,Lettuce,40
+Chicken salad bowl,Cucumber,50
+Chicken salad bowl,Tomato,40
+Chicken salad bowl,Sweet corn (cooked),30
+Chicken salad bowl,Lemon juice,10
+Chicken salad bowl,Cooking oil,5
+Grilled fish with salad and roti,Fish (cooked),120
+Grilled fish with salad and roti,Lemon juice,5
+Grilled fish with salad and roti,Cooking oil,5
+Grilled fish with salad and roti,Cucumber,50
+Grilled fish with salad and roti,Tomato,40
+Grilled fish with salad and roti,Lettuce,20
+Grilled fish with salad and roti,Chapati (whole wheat roti),40
+Fish curry with chawal,Fish (cooked),100
+Fish curry with chawal,Onion,25
+Fish curry with chawal,Tomato,40
+Fish curry with chawal,Cooking oil,10
+Fish curry with chawal,White rice (boiled),150
+Fried fish (less oil),Fish (cooked),100
+Fried fish (less oil),Gram flour (chickpea),15
+Fried fish (less oil),Cooking oil,10
+Fried fish (less oil),Lemon juice,5
+Tuna pasta salad,Macaroni (cooked),120
+Tuna pasta salad,Tuna fish (canned in water),60
+Tuna pasta salad,Cucumber,40
+Tuna pasta salad,Sweet corn (cooked),30
+Tuna pasta salad,Mayonnaise,10
+Aloo gosht with roti,Mutton (cooked),80
+Aloo gosht with roti,Potato (boiled),80
+Aloo gosht with roti,Tomato,40
+Aloo gosht with roti,Onion,25
+Aloo gosht with roti,Cooking oil,10
+Aloo gosht with roti,Chapati (whole wheat roti),80
+Mutton karahi with roti,Mutton (cooked),100
+Mutton karahi with roti,Tomato,60
+Mutton karahi with roti,Green chili (raw),5
+Mutton karahi with roti,Ginger,3
+Mutton karahi with roti,Cooking oil,12
+Mutton karahi with roti,Chapati (whole wheat roti),80
+Qeema matar with roti,Minced beef (cooked),80
+Qeema matar with roti,Peas (cooked),50
+Qeema matar with roti,Onion,20
+Qeema matar with roti,Tomato,30
+Qeema matar with roti,Cooking oil,8
+Qeema matar with roti,Chapati (whole wheat roti),80
+Aloo qeema with roti,Minced beef (cooked),70
+Aloo qeema with roti,Potato (boiled),70
+Aloo qeema with roti,Onion,20
+Aloo qeema with roti,Tomato,30
+Aloo qeema with roti,Cooking oil,8
+Aloo qeema with roti,Chapati (whole wheat roti),80
+Nihari with naan,Nihari,250
+Nihari with naan,Naan,60
+Haleem with naan,Haleem,250
+Haleem with naan,Naan,60
+Haleem with naan,Lemon juice,5
+Haleem with naan,Ginger,3
+Chapli kabab with naan,Minced beef (cooked),90
+Chapli kabab with naan,Onion,20
+Chapli kabab with naan,Tomato,20
+Chapli kabab with naan,Egg (raw whole),15
+Chapli kabab with naan,All-purpose flour,5
+Chapli kabab with naan,Cooking oil,12
+Chapli kabab with naan,Naan,60
+Seekh kabab with roti and raita,Minced beef (cooked),90
+Seekh kabab with roti and raita,Onion,15
+Seekh kabab with roti and raita,Cooking oil,5
+Seekh kabab with roti and raita,Chapati (whole wheat roti),40
+Seekh kabab with roti and raita,Yogurt (whole milk),60
+Seekh kabab with roti and raita,Cucumber,30
+Beef pulao,White rice (boiled),150
+Beef pulao,Beef (cooked),70
+Beef pulao,Onion,20
+Beef pulao,Cooking oil,10
+Daal masoor with roti,Red lentils (cooked),200
+Daal masoor with roti,Onion,15
+Daal masoor with roti,Tomato,20
+Daal masoor with roti,Cooking oil,7
+Daal masoor with roti,Chapati (whole wheat roti),80
+Chana daal with roti,Split chickpea lentils (cooked),180
+Chana daal with roti,Onion,15
+Chana daal with roti,Tomato,20
+Chana daal with roti,Cooking oil,7
+Chana daal with roti,Chapati (whole wheat roti),80
+Daal mash with roti,Black gram lentils (cooked),180
+Daal mash with roti,Onion,15
+Daal mash with roti,Ginger,3
+Daal mash with roti,Cooking oil,8
+Daal mash with roti,Chapati (whole wheat roti),80
+Moong daal with chawal,Mung lentils (cooked),180
+Moong daal with chawal,Onion,10
+Moong daal with chawal,Cooking oil,6
+Moong daal with chawal,White rice (boiled),150
+Mix daal with brown rice,Red lentils (cooked),80
+Mix daal with brown rice,Mung lentils (cooked),80
+Mix daal with brown rice,Split chickpea lentils (cooked),40
+Mix daal with brown rice,Cooking oil,7
+Mix daal with brown rice,Brown rice (boiled),150
+Rajma with chawal,Kidney beans (cooked),180
+Rajma with chawal,Onion,20
+Rajma with chawal,Tomato,40
+Rajma with chawal,Cooking oil,8
+Rajma with chawal,White rice (boiled),150
+Chanay ka salan with roti,Chickpeas (cooked),180
+Chanay ka salan with roti,Onion,20
+Chanay ka salan with roti,Tomato,40
+Chanay ka salan with roti,Cooking oil,8
+Chanay ka salan with roti,Chapati (whole wheat roti),80
+Lauki chana daal with roti,Bottle gourd (cooked),150
+Lauki chana daal with roti,Split chickpea lentils (cooked),80
+Lauki chana daal with roti,Tomato,30
+Lauki chana daal with roti,Cooking oil,8
+Lauki chana daal with roti,Chapati (whole wheat roti),80
+Khichdi with dahi,White rice (boiled),100
+Khichdi with dahi,Mung lentils (cooked),100
+Khichdi with dahi,Ghee,5
+Khichdi with dahi,Yogurt (whole milk),100
+Aloo palak with roti,Spinach (cooked),150
+Aloo palak with roti,Potato (boiled),80
+Aloo palak with roti,Onion,15
+Aloo palak with roti,Cooking oil,8
+Aloo palak with roti,Chapati (whole wheat roti),80
+Bhindi masala with roti,Okra (cooked),150
+Bhindi masala with roti,Onion,30
+Bhindi masala with roti,Tomato,40
+Bhindi masala with roti,Cooking oil,10
+Bhindi masala with roti,Chapati (whole wheat roti),80
+Aloo gobhi with roti,Cauliflower (cooked),120
+Aloo gobhi with roti,Potato (boiled),80
+Aloo gobhi with roti,Tomato,30
+Aloo gobhi with roti,Cooking oil,8
+Aloo gobhi with roti,Chapati (whole wheat roti),80
+Aloo matar with roti,Potato (boiled),100
+Aloo matar with roti,Peas (cooked),80
+Aloo matar with roti,Tomato,40
+Aloo matar with roti,Onion,20
+Aloo matar with roti,Cooking oil,8
+Aloo matar with roti,Chapati (whole wheat roti),80
+Baingan bharta with roti,Brinjal (cooked),180
+Baingan bharta with roti,Onion,30
+Baingan bharta with roti,Tomato,40
+Baingan bharta with roti,Cooking oil,8
+Baingan bharta with roti,Chapati (whole wheat roti),80
+Sarson ka saag with roti,Mustard greens (cooked),200
+Sarson ka saag with roti,Butter,5
+Sarson ka saag with roti,Chapati (whole wheat roti),80
+Shaljam salan with roti,Turnip (cooked),180
+Shaljam salan with roti,Onion,20
+Shaljam salan with roti,Tomato,30
+Shaljam salan with roti,Cooking oil,8
+Shaljam salan with roti,Chapati (whole wheat roti),80
+Mix sabzi with roti,Carrot (raw),40
+Mix sabzi with roti,Peas (cooked),40
+Mix sabzi with roti,Potato (boiled),40
+Mix sabzi with roti,Green beans (cooked),40
+Mix sabzi with roti,Cauliflower (cooked),40
+Mix sabzi with roti,Cooking oil,8
+Mix sabzi with roti,Chapati (whole wheat roti),80
+Green beans with roti,Green beans (cooked),150
+Green beans with roti,Potato (boiled),50
+Green beans with roti,Cooking oil,8
+Green beans with roti,Chapati (whole wheat roti),80
+Band gobhi matar with roti,Cabbage (raw),150
+Band gobhi matar with roti,Peas (cooked),40
+Band gobhi matar with roti,Cooking oil,7
+Band gobhi matar with roti,Chapati (whole wheat roti),80
+Egg curry with chawal,Egg (boiled),100
+Egg curry with chawal,Onion,25
+Egg curry with chawal,Tomato,40
+Egg curry with chawal,Cooking oil,8
+Egg curry with chawal,White rice (boiled),150
+Vegetable pulao with raita,White rice (boiled),150
+Vegetable pulao with raita,Peas (cooked),40
+Vegetable pulao with raita,Carrot (raw),30
+Vegetable pulao with raita,Cooking oil,8
+Vegetable pulao with raita,Yogurt (whole milk),80
+Matar pulao,White rice (boiled),160
+Matar pulao,Peas (cooked),50
+Matar pulao,Onion,15
+Matar pulao,Cooking oil,8
+Macaroni with vegetables,Macaroni (cooked),180
+Macaroni with vegetables,Bell pepper (raw),40
+Macaroni with vegetables,Carrot (raw),30
+Macaroni with vegetables,Cabbage (raw),30
+Macaroni with vegetables,Tomato ketchup,10
+Macaroni with vegetables,Cooking oil,8
+Paneer tikka with salad,Paneer (Indian fresh cheese),100
+Paneer tikka with salad,Bell pepper (raw),40
+Paneer tikka with salad,Onion,30
+Paneer tikka with salad,Yogurt (whole milk),20
+Paneer tikka with salad,Cooking oil,5
+Chanay ki salad,Chickpeas (cooked),100
+Chanay ki salad,Cucumber,40
+Chanay ki salad,Tomato,40
+Chanay ki salad,Onion,20
+Chanay ki salad,Lemon juice,10
+Chanay ki salad,Mint leaves,2
+Kachumber salad,Cucumber,80
+Kachumber salad,Tomato,60
+Kachumber salad,Onion,30
+Kachumber salad,Lemon juice,10
+Kachumber salad,Coriander leaves,3
+Russian salad (light),Potato (boiled),50
+Russian salad (light),Carrot (raw),30
+Russian salad (light),Peas (cooked),30
+Russian salad (light),Apple,40
+Russian salad (light),Mayonnaise,15
+Russian salad (light),Low-fat yogurt (plain),30
+Aloo chaat,Potato (boiled),120
+Aloo chaat,Chickpeas (cooked),40
+Aloo chaat,Onion,15
+Aloo chaat,Tomato,20
+Aloo chaat,Lemon juice,5
+Aloo chaat,Yogurt (whole milk),30
+Shakarkandi chaat,Sweet potato (baked),150
+Shakarkandi chaat,Lemon juice,5
+Corn chaat,Sweet corn (cooked),100
+Corn chaat,Tomato,20
+Corn chaat,Onion,15
+Corn chaat,Lemon juice,5
+Corn chaat,Butter,5
+Dates and almonds,Dates,24
+Dates and almonds,Almonds,10
+Mixed nuts (small handful),Almonds,10
+Mixed nuts (small handful),Walnuts,10
+Mixed nuts (small handful),Peanuts,10
+Papaya with lemon,Papaya,200
+Papaya with lemon,Lemon juice,5
+Fruit plate,Pear,100
+Fruit plate,Grapes,80
+Fruit plate,Guava,60
+Watermelon with mint,Watermelon,250
+Watermelon with mint,Mint leaves,2
+Apple with peanut butter,Apple,150
+Apple with peanut butter,Peanut butter,16
+Kheer (small bowl),Rice pudding,120
+Pakoray with dahi chutney,Pakora (fried),60
+Pakoray with dahi chutney,Yogurt (whole milk),40
+Pakoray with dahi chutney,Mint leaves,3
+Samosa with chutney,Samosa (potato fried),70
+Samosa with chutney,Yogurt (whole milk),30
+Samosa with chutney,Mint leaves,2
+Low-fat lassi (less sugar),Low-fat yogurt (plain),200
+Low-fat lassi (less sugar),Sugar,5
+Fresh kinnow (2),Orange (kinnow),200

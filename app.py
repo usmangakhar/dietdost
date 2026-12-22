@@ -13,8 +13,11 @@ from foods import search_foods, nutrients_for, get_categories, food_label, piece
 from recipe import analyze_recipe
 from diet_chart import (make_diet_plan, conditions_for, allowed_goals, MEAL_TIMES, MEAL_SHARES, meal_kcal,
                         format_amount, DISEASES, GOAL_STEPS, goal_change, ALLERGY_WORDS, DIET_TYPE_WORDS,
-                        FOOD_CHOICES, prefs_from_form)
-from recipe_library import RECIPES, ideas_for_meal, why_not_suitable, suitable_recipes
+                        FOOD_CHOICES, prefs_from_form, AMDR, default_split, check_split,
+                        KIDNEY_PROTEIN_STEPS)
+from mnt import mnt_card, OUR_READING
+from recipe_library import (RECIPES, ideas_for_meal, why_not_suitable, suitable_recipes, recipe_options,
+                            search_recipes)
 from exchange_list import ALL_GROUPS, EXCHANGES, EXCHANGE_FOODS, SOURCE, source_label
 from pdf_export import make_diet_pdf
 from about import APP_NAME, AUTHOR, AUTHOR_ROLE, LINKEDIN_URL, CONTACT_EMAIL, FEEDBACK_FORM_URL
@@ -452,7 +455,8 @@ def recipe_page():
 def exchange_page():
     page_header("📚", "Exchange List", "What one exchange gives, and which foods make one exchange")
     st.info(f"📖 Source: **{SOURCE}**. Pakistani foods that are not in this list come from **USDA FoodData Central** "
-            "(see the Source column). Foods marked **To be checked** are never used in the diet chart.")
+            "(the Source column gives each food's FDC ID). Foods marked **To be checked** are never used "
+            "in the diet chart.")
     st.markdown("#### What 1 exchange gives")
     rows = [{"Group": g, "Type": v["label"], "Carbs (g)": v["carbs"], "Protein (g)": v["protein"],
              "Fat (g)": v["fat"], "kcal": v["kcal"], "Used in chart": "Yes" if v["used"] else "No",
@@ -493,23 +497,55 @@ def contact_page():
     st.markdown(f'<div class="contact-grid">{html}</div>', unsafe_allow_html=True)
 
 
+PAGE_SIZE = 12     # recipes shown at a time (keeps the page fast on phones)
+
+
+def recipe_table(r):
+    """Every ingredient with its own calories, then the total. Always visible."""
+    t = r["total"]
+    rows = [{"Ingredient": i["food"], "Grams": round(i["grams"]), "kcal": round(i["kcal"]),
+             "Carbs (g)": i["carbs_g"], "Protein (g)": i["protein_g"], "Fat (g)": i["fat_g"]}
+            for i in r["ingredients"]]
+    rows.append({"Ingredient": "TOTAL", "Grams": r["grams"], "kcal": t["kcal"],
+                 "Carbs (g)": t["carbs_g"], "Protein (g)": t["protein_g"], "Fat (g)": t["fat_g"]})
+    st.dataframe(rows, hide_index=True, width="stretch")
+
+
 def library_page():
     page_header("🥗", "Recipe Library", "Ready recipes with calories for the whole dish and for each ingredient")
-    st.info("📌 Starter recipes, **to be checked** by a dietitian. One serving each. "
-            "Nutrients come from the Food Database.")
+    st.info(f"📌 {len(RECIPES)} standard home recipes, one serving each, **to be checked** by a dietitian. "
+            "Every ingredient is counted (oil, sauce, egg, bread crumbs too). Nutrients come from the Food Database.")
     with st.container(border=True):
-        c1, c2, c3 = st.columns(3)
+        query = st.text_input("Search recipes", placeholder="e.g. chicken, daal, box patties, omelette",
+                              key="lib_query")
+        c1, c2, c3, c4 = st.columns(4)
         disease = c1.selectbox("Condition", list(DISEASES))
         goal = c2.selectbox("Goal", ["Keep weight", "Lose weight", "Gain weight"])
         meal_type = c3.selectbox("Meal", ["All", "Breakfast", "Main", "Snack"])
+        sort = c4.selectbox("Sort by", ["Name", "Calories (low to high)", "Calories (high to low)",
+                                        "Protein (high to low)"])
         show_all = st.toggle("Also show recipes that don't suit this condition", value=False)
 
-    recipes = [r for r in RECIPES if meal_type == "All" or meal_type in r["meals"]]
+    recipes = [r for r in search_recipes(RECIPES, query) if meal_type == "All" or meal_type in r["meals"]]
     if not show_all:
         recipes = [r for r in recipes if not why_not_suitable(r, disease, goal)]
-    st.caption(f"{len(recipes)} recipe{'s' if len(recipes) != 1 else ''}")
-    for start in range(0, len(recipes), 2):
-        for col, r in zip(st.columns(2), recipes[start:start + 2]):
+    key = {"Name": lambda r: r["name"], "Calories (low to high)": lambda r: r["total"]["kcal"],
+           "Calories (high to low)": lambda r: -r["total"]["kcal"],
+           "Protein (high to low)": lambda r: -r["total"]["protein_g"]}[sort]
+    recipes = sorted(recipes, key=key)
+
+    # Show 12 at a time; start again at 12 when the filters change
+    filters = (query, disease, goal, meal_type, sort, show_all)
+    if st.session_state.get("lib_filters") != filters:
+        st.session_state["lib_filters"], st.session_state["lib_shown"] = filters, PAGE_SIZE
+    shown = st.session_state["lib_shown"]
+    st.caption(f"{len(recipes)} recipe{'s' if len(recipes) != 1 else ''} found · showing "
+               f"{min(shown, len(recipes))}")
+    if not recipes:
+        st.warning("No recipe matches. Try another word or condition.")
+    page_recipes = recipes[:shown]
+    for start in range(0, len(page_recipes), 2):
+        for col, r in zip(st.columns(2), page_recipes[start:start + 2]):
             with col, st.container(border=True):
                 t = r["total"]
                 tags = "".join(f'<span class="tag">{m}</span>' for m in r["meals"])
@@ -522,13 +558,12 @@ def library_page():
                     {tags}<span class="tag check">{r["status"].split(" (")[0]}</span>''', unsafe_allow_html=True)
                 if reason:
                     st.error(f"Not suitable: {reason}")
-                # Every ingredient, always visible (no click to open)
-                rows = [{"Ingredient": i["food"], "Grams": round(i["grams"]), "kcal": round(i["kcal"]),
-                         "Carbs (g)": i["carbs_g"], "Protein (g)": i["protein_g"], "Fat (g)": i["fat_g"]}
-                        for i in r["ingredients"]]
-                rows.append({"Ingredient": "TOTAL", "Grams": r["grams"], "kcal": t["kcal"],
-                             "Carbs (g)": t["carbs_g"], "Protein (g)": t["protein_g"], "Fat (g)": t["fat_g"]})
-                st.dataframe(rows, hide_index=True, width="stretch")
+                recipe_table(r)
+    if shown < len(recipes):
+        if st.button(f"Show {min(PAGE_SIZE, len(recipes) - shown)} more recipes", type="primary",
+                     key="lib_more"):
+            st.session_state["lib_shown"] = shown + PAGE_SIZE
+            st.rerun()
 
 
 def diet_history_form():
@@ -561,6 +596,99 @@ def diet_history_form():
     if clash:
         st.info(f"ℹ️ {', '.join(clash)} is in both Likes and Dislikes, so we treat it as disliked.")
     return prefs_from_form(likes, dislikes, allergies, other, diet_type, budget, breakfast)
+
+
+def meal_recipes(plan, disease, goal, prefs):
+    """A ready recipe for each meal. Swap any of them; only recipes that suit the patient are offered,
+    closest to that meal's calories first."""
+    with st.container(border=True, key="meal_recipes"):
+        st.markdown('<div class="box-title">🔄 Ready recipe for each meal (change any)</div>',
+                    unsafe_allow_html=True)
+        st.caption("Instead of adding up ingredients yourself: pick a ready dish. Only recipes that fit the "
+                   "condition, goal, allergies, diet type and dislikes are shown, closest to the meal's "
+                   "calories first.")
+        rows, used = [], set()
+        cols = st.columns(3)
+        for n, meal in enumerate(MEAL_SHARES):
+            target = plan["meal_targets"][meal]
+            options = recipe_options(meal, target, disease, goal, prefs)
+            col = cols[n % 3]
+            if not options:
+                col.selectbox(f"{meal} · target {target} kcal", ["No suitable recipe yet"], disabled=True,
+                              key=f"swap_{meal}")
+                continue
+            names = [r["name"] for r in options]
+            label = {r["name"]: f"{r['name']} · {r['total']['kcal']} kcal" for r in options}
+            if st.session_state.get(f"swap_{meal}") not in names:
+                st.session_state.pop(f"swap_{meal}", None)        # old choice no longer suits: reset
+            # Start with the closest recipe not already used for another meal
+            first = next((i for i, nm in enumerate(names) if nm not in used), 0)
+            pick = col.selectbox(f"{meal} · target {target} kcal", names, index=first,
+                                 format_func=label.get, key=f"swap_{meal}")
+            used.add(pick)
+            r = next(x for x in options if x["name"] == pick)
+            diff = r["total"]["kcal"] - target
+            rows.append({"Meal": meal, "Recipe": r["name"], "kcal": r["total"]["kcal"], "Target": target,
+                         "Difference": f"{diff:+d}",
+                         "Ingredients": ", ".join(f"{i['food_roman']} {round(i['grams'])} g"
+                                                  for i in r["ingredients"])})
+        if rows:
+            st.dataframe(rows, hide_index=True, width="stretch")
+            total = sum(x["kcal"] for x in rows)
+            st.caption(f"These recipes add up to {total} kcal (day target {plan['kcal']} kcal). "
+                       "Recipes are standard home amounts, to be checked.")
+
+
+def amdr_box(disease):
+    """Carbs, protein and fat as % of calories. Shows the normal AMDR ranges; the dietitian
+    picks the % for this patient. Returns (split, protein_per_kg) or None if the % are wrong."""
+    rule = DISEASES[disease]
+    start = default_split(disease)
+    with st.container(border=True, key="amdr"):
+        st.markdown('<div class="box-title">⚖️ Carbs, protein and fat (AMDR)</div>', unsafe_allow_html=True)
+        st.caption("Normal ranges for adults (AMDR): carbs 45-65%, protein 10-35%, fat 20-35% of calories. "
+                   "It starts at the suggested split for this condition; change it for the patient.")
+        if rule.get("protein_per_kg"):
+            c1, c2 = st.columns(2)
+            fat = c1.number_input("Fat (% of calories)", 10, 50, start["fat"], step=1, key=f"amdr_f_{disease}")
+            per_kg = c2.selectbox("Protein (g per kg body weight)", KIDNEY_PROTEIN_STEPS,
+                                  index=KIDNEY_PROTEIN_STEPS.index(rule["protein_per_kg"]),
+                                  key="amdr_kidney_protein",
+                                  help="KDOQI 2020: 0.55-0.6 g/kg; 0.6-0.8 g/kg if the patient also has diabetes.")
+            st.caption("Kidney: protein is set by body weight, and carbs fill the rest of the calories.")
+            return {"carbs": None, "protein": None, "fat": fat}, per_kg
+        c1, c2, c3 = st.columns(3)
+        split = {}
+        for col, k, name in ((c1, "carbs", "Carbs"), (c2, "protein", "Protein"), (c3, "fat", "Fat")):
+            low, high = AMDR[k]
+            split[k] = col.number_input(f"{name} % (normal {low}-{high})", 0, 100, start[k], step=1,
+                                        key=f"amdr_{k}_{disease}")
+        errors, notes = check_split(split, disease)
+        st.markdown(f"Total: **{sum(split.values())}%**" + (" ✅" if not errors else " ❌"))
+    for e in errors:
+        st.error(f"⚠️ {e}")
+    for n in notes:
+        st.warning(f"ℹ️ {n} Allowed, but check it is right for this patient.")
+    return (None, None) if errors else (split, None)
+
+
+def show_mnt(disease, goal):
+    """MNT card for the condition: targets, give more, give less, avoid, add, with guideline links."""
+    m = mnt_card(disease, goal)
+    def items(lines):
+        return "".join(f"<li>{x}</li>" for x in lines) or "<li>Nothing special</li>"
+    links = " · ".join(f'<a href="{url}" target="_blank">{title}</a>' for title, url in m["links"])
+    avoid = ", ".join(m["avoid"]) or "Nothing special"
+    st.markdown(f'''<div class="mnt"><div class="steps-title">🩺 MNT for {disease} (Medical Nutrition Therapy)</div>
+      <div class="mnt-grid">
+        <div class="mnt-box t"><b>🎯 Main targets</b><ul>{items(m["targets"])}</ul></div>
+        <div class="mnt-box g"><b>⬆️ Give more</b><ul>{items(m["more"])}</ul></div>
+        <div class="mnt-box l"><b>⬇️ Give less</b><ul>{items(m["less"])}</ul></div>
+        <div class="mnt-box a"><b>➕ Add to the diet</b><ul>{items(m["add"])}</ul></div>
+      </div>
+      <div class="mnt-avoid"><b>🚫 Left out of this chart and its recipes:</b> {avoid}</div>
+      <div class="mnt-src">Sources: {links}<br>{OUR_READING} = our own reading of the guideline, not a number taken
+      from it. Everything here is to be checked by a dietitian.</div></div>''', unsafe_allow_html=True)
 
 
 def diet_page():
@@ -596,6 +724,10 @@ def diet_page():
         days = c4.radio("Chart length", [1, 7], horizontal=True, format_func=lambda d: f"{d} day(s)")
 
     prefs = diet_history_form()
+    show_mnt(disease, goal)
+    split, protein_per_kg = amdr_box(disease)
+    if split is None:
+        return                              # % don't add up to 100: fix them first
 
     # Same calculators as before: BMR -> TDEE -> diet plan
     try:
@@ -604,8 +736,10 @@ def diet_page():
         st.error(f"⚠️ {e}")
         return
     tdee = calculate_tdee(bmr, activity)
+    if split.get("carbs") is None:          # kidney: only fat was chosen
+        split = {**default_split(disease), "fat": split["fat"]}
     plan = make_diet_plan(tdee, goal, disease, days, weight_kg=weight, gender=gender, age=age,
-                          change=change, prefs=prefs)
+                          change=change, prefs=prefs, split=split, protein_per_kg=protein_per_kg)
     g, t = plan["grams"], plan["totals"]
 
     # Every step of the maths, so students can follow it
@@ -619,8 +753,8 @@ def diet_page():
         goal_line += f" → kept within the safe range: {plan['kcal']} kcal"
     show_steps("How we got your daily calories",
                bmi_steps(weight, height)[-1:] + bmr_steps(weight, height, age, gender, formula)
-               + tdee_steps(bmr, activity) + [goal_line,
-               f"Shared over 6 meals: 25 / 15 / 25 / 10 / 20 / 5 % of {plan['kcal']} kcal"])
+               + tdee_steps(bmr, activity) + [goal_line] + plan["macro_steps"] +
+               [f"Shared over 6 meals: 25 / 15 / 25 / 10 / 20 / 5 % of {plan['kcal']} kcal"])
     for w in plan["warnings"]:
         st.warning(f"⚠️ {w}")
 
@@ -647,12 +781,15 @@ def diet_page():
                                         actual=meal_kcal(items), share=MEAL_SHARES[meal], ideas=ideas))
         meal_grid(cards)
 
+    meal_recipes(plan, disease, goal, prefs)
+
     with st.container(border=True, key="tips_box"):
         st.markdown("**💡 Tips for this condition**")
         for tip in plan["tips"]:
             st.markdown(f"- {tip}")
         if plan.get("condition_source"):
-            st.caption(f"Source: {plan['condition_source']} · to be checked by a dietitian")
+            st.caption(f"Guideline: {plan['condition_source']}. The % and food rules here are our own "
+                       "reading of it, not copied from it: to be checked by a dietitian.")
 
     used = []
     if prefs["allergies"] or prefs["other_allergies"]:
