@@ -1,4 +1,4 @@
-/* style.css: the look of DietDost. Same CSS as any website. */
+/* style.css: the look of SmartDietPK. Same CSS as any website. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 /* Use Inter everywhere, but not on Streamlit's small icons */
@@ -180,7 +180,13 @@ footer { visibility: hidden; }
 [data-testid="stExpander"] summary { font-weight: 700; color: #0f3d2e; }
 [data-testid="stDataFrame"], [data-testid="stDataEditor"] { border-radius: 14px; overflow: hidden; }
 
-.side-foot { font-size: 0.75rem; opacity: 0.6; text-align: center; margin-top: 2rem; }
+.side-foot { font-size: 0.75rem; opacity: 0.75; text-align: center; margin-top: 2rem; line-height: 1.6; }
+.side-foot a { color: #bbf7d0 !important; }
+
+/* "Made by" line at the bottom of every page */
+.maker { text-align: center; color: #64748b; font-size: 0.85rem; margin-top: 1rem; }
+.maker a { color: #16a34a; font-weight: 600; text-decoration: none; }
+.maker a:hover { text-decoration: underline; }
 
 /* ---------- Exchange pills (diet chart) ---------- */
 .pill-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 0.4rem 0 1.2rem; }

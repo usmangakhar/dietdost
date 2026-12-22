@@ -5,6 +5,7 @@ from datetime import date
 from fpdf import FPDF
 from fpdf.fonts import FontFace
 from diet_chart import MEAL_TIMES, item_text
+from about import APP_NAME, AUTHOR
 
 FONT_DIR = os.path.join(os.path.dirname(__file__), "fonts")
 
@@ -43,7 +44,7 @@ class DietPDF(FPDF):
         self.set_xy(15, 8)
         self.set_text_color(255, 255, 255)
         self.set_font("Inter", "B", 22)
-        self.cell(60, 10, "DietDost")
+        self.cell(60, 10, APP_NAME)
         self.set_xy(15, 18)
         self.set_font("Inter", "", 9)
         self.set_text_color(187, 247, 208)
@@ -66,7 +67,8 @@ class DietPDF(FPDF):
         self.ln(2)
         self.set_font("Inter", "", 7.5)
         self.set_text_color(*GREY)
-        self.cell(140, 5, "For learning only, not medical advice. Always consult a qualified dietitian.")
+        self.cell(140, 5, "For learning only, not medical advice. Always consult a qualified dietitian.  "
+                          f"|  Made by {AUTHOR}")
         self.cell(40, 5, f"Page {self.page_no()} of {{nb}}", align="R")
 
 

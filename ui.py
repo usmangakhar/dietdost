@@ -1,6 +1,7 @@
 # ui.py
 # Small helper functions that draw nice HTML pieces. UI only, no math here.
 import streamlit as st
+from about import APP_NAME, AUTHOR, LINKEDIN_URL, CONTACT_EMAIL   # maker details live in about.py
 
 # Colour for each result word (green = good, orange = watch, red = problem)
 STATUS_COLORS = {
@@ -71,6 +72,9 @@ def bmi_bar(bmi, cutoffs):
 def disclaimer():
     st.markdown('<div class="disclaimer">⚠️ For learning only, not medical advice.</div>',
                 unsafe_allow_html=True)
+    links = maker_links()
+    st.markdown(f'<div class="maker">{APP_NAME} · Made by <b>{AUTHOR}</b>'
+                f'{" · " + links if links else ""}</div>', unsafe_allow_html=True)
 
 
 # Colour for each exchange group (same colours as the PDF)
@@ -119,6 +123,18 @@ def details_summary(weight, height, age, gender):
     return f"👤 {weight:g} kg · {height:g} cm · {age} years · {gender}"
 
 
+def maker_links():
+    """'LinkedIn · Email' links, only for the ones that are filled in."""
+    links = []
+    if LINKEDIN_URL:
+        links.append(f'<a href="{LINKEDIN_URL}" target="_blank">LinkedIn</a>')
+    if CONTACT_EMAIL:
+        links.append(f'<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>')
+    return " · ".join(links)
+
+
 def sidebar_footer():
-    st.markdown('<div class="side-foot">Made with 💚 in Pakistan<br>v1.0 · For learning only</div>',
+    links = maker_links()
+    st.markdown(f'<div class="side-foot">Made by <b>{AUTHOR}</b> 💚 in Pakistan<br>'
+                f'{links + "<br>" if links else ""}v1.0 · For learning only</div>',
                 unsafe_allow_html=True)

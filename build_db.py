@@ -1,5 +1,5 @@
 # build_db.py
-# Turns data/foods.csv into a SQLite database: data/dietdost.db
+# Turns data/foods.csv into a SQLite database: data/smartdietpk.db
 # Run it again any time you change foods.csv:  python build_db.py
 import csv
 import os
@@ -7,7 +7,7 @@ import sqlite3
 
 FOLDER = os.path.join(os.path.dirname(__file__), "data")
 CSV_FILE = os.path.join(FOLDER, "foods.csv")
-DB_FILE = os.path.join(FOLDER, "dietdost.db")
+DB_FILE = os.path.join(FOLDER, "smartdietpk.db")
 
 
 def build_database():

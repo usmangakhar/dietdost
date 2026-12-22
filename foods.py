@@ -1,6 +1,6 @@
 # foods.py
 # Pakistani food database. Logic only, no Streamlit.
-# Data lives in SQLite (data/dietdost.db), built from data/foods.csv by build_db.py.
+# Data lives in SQLite (data/smartdietpk.db), built from data/foods.csv by build_db.py.
 # All values are per 100 g.
 # TODO: verify with teacher (all nutrient values are estimates from general food tables)
 import difflib

@@ -13,11 +13,12 @@ from foods import search_foods, nutrients_for, get_categories, food_label
 from recipe import analyze_recipe
 from diet_chart import make_diet_plan, conditions_for, allowed_goals, MEAL_TIMES
 from pdf_export import make_diet_pdf
+from about import APP_NAME
 from ui import (load_css, page_header, result_card, feature_card, bmi_bar, disclaimer,
                 hero, exchange_pills, meal_card, sidebar_footer, details_summary)
 
 HERE = os.path.dirname(__file__)
-st.set_page_config(page_title="DietDost", page_icon=os.path.join(HERE, "assets", "icon.svg"),
+st.set_page_config(page_title=APP_NAME, page_icon=os.path.join(HERE, "assets", "icon.svg"),
                    layout="wide")
 load_css(os.path.join(HERE, "style.css"))
 st.logo(os.path.join(HERE, "assets", "logo.svg"), size="large",
