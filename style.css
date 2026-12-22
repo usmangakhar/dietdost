@@ -429,3 +429,80 @@ header[data-testid="stHeader"] { z-index: 990 !important; }
 [data-testid="stElementContainer"]:has(.food-bg) { margin-bottom: -1rem; }
 /* "Contact us" sits last in the top menu, after Food */
 [data-testid="stTopNav"] > div:has(a[href$="/contact"]) { order: 99 !important; }
+
+/* ===== v3: quick links sit right under their heading ===== */
+.st-key-quick_links { align-items: flex-start !important; }
+.st-key-quick_links [data-testid="stPageLink"] a { justify-content: flex-start !important; }
+[class*="st-key-site_footer"] [data-testid="stColumn"]:nth-child(2) .foot-head { text-align: left; }
+
+/* ===== v3: warm coloured page background (cards and fields stay white) ===== */
+.stApp { background: linear-gradient(160deg, #fff3e0 0%, #ffe9d6 35%, #fff6dc 70%, #ffeede 100%) fixed !important; }
+[data-testid="stAppViewContainer"], [data-testid="stMain"] { background: transparent !important; }
+.st-key-hero, .page-header, .st-key-details, .chain { background: rgba(255, 255, 255, 0.72) !important;
+}
+.food-bg span { opacity: 0.28; }
+.st-key-quick_links [data-testid="stPageLink"] a > span:has([data-testid="stIconEmoji"]) { display: none; }
+.st-key-quick_links [data-testid="stPageLink"] a { margin-left: 0 !important; gap: 0 !important; }
+
+/* ===== v4: menu centred on the page (the logo pushed it right) ===== */
+@media (min-width: 1200px) { nav[data-testid="stTopNav"] { transform: translateX(-100px); } }
+/* ===== v4: tags in one line ===== */
+.strip { flex-wrap: nowrap !important; overflow: hidden; white-space: nowrap;
+         gap: clamp(0.8rem, 2.2vw, 2.4rem) !important; font-size: clamp(0.7rem, 1.05vw, 0.95rem) !important; }
+.strip span { flex-shrink: 0; font-size: clamp(0.7rem, 1.05vw, 0.95rem) !important; }
+@media (max-width: 900px) { .strip { flex-wrap: wrap !important; white-space: normal; } }
+@media (max-width: 640px) { .page-header::after { width: 90px; height: 90px; right: -40px; top: -45px; } }
+
+/* ===== v5: Contact us ===== */
+.contact-head { position: relative; }
+.head-maker { margin-left: auto; text-align: right; padding-right: 9rem; display: flex; flex-direction: column; }
+.head-maker b { font-size: 1.1rem; color: var(--ink); }
+.head-maker span { color: var(--orange); font-weight: 600; font-size: 0.9rem; }
+.contact-card { height: 100%; display: flex; flex-direction: column; align-items: center; }
+.contact-card p { color: var(--grey); font-size: 0.9rem; }
+.contact-card a { text-decoration: none !important; display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.35rem 0.9rem; border-radius: 999px; background: var(--cream); transition: background 0.15s; }
+.contact-card a:hover { background: var(--orange); color: white !important; }
+.contact-card .ext { font-size: 0.95rem; }
+.contact-card .c-note { margin-top: 0.7rem; font-size: 0.75rem; color: var(--grey); }
+[data-testid="stColumn"]:has(.contact-card) > div, [data-testid="stColumn"]:has(.contact-card) [data-testid="stElementContainer"],
+[data-testid="stColumn"]:has(.contact-card) [data-testid="stMarkdown"], [data-testid="stColumn"]:has(.contact-card) [data-testid="stMarkdownContainer"] { height: 100%; }
+@media (max-width: 800px) { .contact-head { flex-wrap: wrap; } .head-maker { margin-left: 0; text-align: left; padding-right: 0; width: 100%; } }
+.contact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 800px) { .contact-grid { grid-template-columns: minmax(0, 1fr); } }
+.contact-card .c-title { font-size: 1.3rem; font-weight: 700; color: var(--ink); margin: 0.4rem 0 0.5rem; }
+.contact-card .c-note { min-height: 1em; }
+.contact-card a { white-space: nowrap; font-size: clamp(0.8rem, 1.1vw, 1rem); }
+@media (max-width: 800px) { .contact-card a { font-size: 0.85rem; } }
+
+/* ===== v6: phones and tablets ===== */
+@media (max-width: 640px) {
+  [data-testid="stMainBlockContainer"], .block-container { padding-left: 0.9rem !important; padding-right: 0.9rem !important; }
+  .page-header { flex-direction: column; align-items: flex-start; gap: 0.7rem; padding: 1.1rem 1.1rem; }
+  .page-header h1 { font-size: 1.35rem; word-break: normal; overflow-wrap: normal; hyphens: none; padding-right: 2.6rem; }
+  .page-header p { font-size: 0.9rem; }
+  .page-icon { width: 52px; height: 52px; font-size: 1.5rem; }
+  .st-key-hero { padding: 1.6rem 1.2rem !important; }
+  .sec-title { margin-top: 2.2rem; }
+  /* easy to tap */
+  [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-secondary"], .stDownloadButton button { min-height: 44px; }
+  [data-testid="stPageLink"] a { min-height: 40px; }
+}
+@media (min-width: 641px) and (max-width: 1024px) {
+  [data-testid="stMainBlockContainer"], .block-container { padding-left: 1.6rem !important; padding-right: 1.6rem !important; }
+}
+/* phones: the menu slides over the page instead of squeezing it */
+@media (max-width: 767px) {
+  section[data-testid="stSidebar"] { position: fixed !important; z-index: 1000 !important; height: 100vh;
+    box-shadow: 8px 0 30px rgba(0,0,0,0.15); }
+  [data-testid="stSidebarNavLink"] { min-height: 42px; }
+}
+/* the menu-closing helper takes no space */
+.st-key-menu_closer { display: none !important; }
+/* phones: make the menu button easy to see and tap */
+@media (max-width: 767px) {
+  [data-testid="stExpandSidebarButton"] { background: var(--orange) !important; color: white !important;
+    border-radius: 999px; width: 44px; height: 44px; box-shadow: 0 6px 14px rgba(255,87,34,0.3); }
+  [data-testid="stExpandSidebarButton"] svg { color: white !important; fill: white !important; }
+}
+.st-key-site_footer a.contact { max-width: 100%; overflow-wrap: anywhere; }

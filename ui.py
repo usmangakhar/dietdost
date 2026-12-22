@@ -153,7 +153,7 @@ def section_title(before, orange, after="", text=""):
 def site_footer(pages):
     """Footer on every page: brand, quick links, contact, disclaimer. pages = [(page, label), ...]"""
     with st.container(key="site_footer"):
-        c1, c2, c3 = st.columns([1.3, 1, 1.3])
+        c1, c2, _, c3 = st.columns([1.3, 0.8, 0.35, 1.2])   # empty column = space between sections
         with c1:
             st.markdown(f'''<div class="foot-brand">SmartDiet<span>PK</span></div>
             <div class="foot-small">Smart nutrition helper for Pakistani students.</div>
@@ -196,3 +196,19 @@ def moving_background():
         f'animation-duration:{26 + (i * 5) % 14}s; font-size:{1.6 + (i % 4) * 0.5:.1f}rem">{food}</span>'
         for i, food in enumerate(FLOAT_FOODS))
     st.markdown(f'<div class="food-bg" aria-hidden="true">{spans}</div>', unsafe_allow_html=True)
+
+
+def close_menu_on_phones():
+    """On phones the page menu slides in from the left. After you pick a page
+    (that runs the app again) this small script closes it, so the page is not hidden."""
+    st.session_state["_runs"] = st.session_state.get("_runs", 0) + 1   # new text each run, so it runs again
+    with st.container(key="menu_closer"):
+        st.iframe(f"""<script>
+          // run {st.session_state["_runs"]}
+          const doc = window.parent.document;
+          if (window.parent.innerWidth < 768) {{
+            const bar = doc.querySelector('[data-testid="stSidebar"]');
+            const btn = doc.querySelector('[data-testid="stSidebarCollapseButton"] button');
+            if (bar && btn && bar.getBoundingClientRect().right > 0) btn.click();
+          }}
+        </script>""", height=1)

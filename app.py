@@ -14,8 +14,8 @@ from diet_chart import make_diet_plan, conditions_for, allowed_goals, MEAL_TIMES
 from recipe_library import RECIPES, ideas_for_meal, why_not_suitable, suitable_recipes
 from exchange_list import ALL_GROUPS, EXCHANGES, EXCHANGE_FOODS, SOURCE, source_label
 from pdf_export import make_diet_pdf
-from about import APP_NAME, AUTHOR, AUTHOR_ROLE, LINKEDIN_URL, CONTACT_EMAIL
-from ui import (moving_background, load_css, page_header, result_card, card, card_row, meal_grid, feature_card, bmi_bar_html, exchange_pills,
+from about import APP_NAME, AUTHOR, AUTHOR_ROLE, LINKEDIN_URL, CONTACT_EMAIL, FEEDBACK_FORM_URL
+from ui import (moving_background, close_menu_on_phones, load_css, page_header, result_card, card, card_row, meal_grid, feature_card, bmi_bar_html, exchange_pills,
                 meal_card, meal_card_html, details_summary, button, section_title, site_footer)
 
 HERE = os.path.dirname(__file__)
@@ -110,8 +110,7 @@ def home_page():
             </div>""", unsafe_allow_html=True)
 
     tags = ["WHO growth data", "Mifflin-St Jeor", "Harris-Benedict", "Devine formula", "Exchange lists",
-            f"{n_foods} desi foods", f"{len(RECIPES)} recipes", "6-meal plans", "Diabetes & kidney diets",
-            "Roman Urdu search", "PDF diet charts"]
+            f"{n_foods} desi foods", f"{len(RECIPES)} recipes"]
     st.markdown(f'<div class="strip">{"".join(f"<span>{t}</span>" for t in tags)}</div>',
                 unsafe_allow_html=True)
 
@@ -438,14 +437,28 @@ def exchange_page():
 
 
 def contact_page():
-    page_header("✉️", "Contact us", "Questions, ideas or feedback about SmartDietPK")
-    cols = st.columns(3)
-    cols[0].markdown(f'''<div class="contact-card"><div class="big">👤</div><h4>{AUTHOR}</h4>
-        <p>{AUTHOR_ROLE}</p></div>''', unsafe_allow_html=True)
-    cols[1].markdown(f'''<div class="contact-card"><div class="big">💼</div><h4>LinkedIn</h4>
-        <a href="{LINKEDIN_URL}" target="_blank">Open profile</a></div>''', unsafe_allow_html=True)
-    cols[2].markdown(f'''<div class="contact-card"><div class="big">📧</div><h4>Email</h4>
-        <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></div>''', unsafe_allow_html=True)
+    # Banner: the text on the left, the maker on the right
+    st.markdown(f'''<div class="page-header contact-head">
+        <div class="page-icon">✉️</div>
+        <div><h1>Contact us</h1><p>Questions, ideas or feedback about SmartDietPK</p></div>
+        <div class="head-maker"><b>{AUTHOR}</b><span>{AUTHOR_ROLE}</span></div>
+    </div>''', unsafe_allow_html=True)
+    arrow = '<span class="ext" aria-hidden="true">↗</span>'
+    cards = [
+        ("📝", "Give your feedback", "Tell us what works, what breaks and what to add.",
+         f'<a href="{FEEDBACK_FORM_URL}" target="_blank" rel="noopener">Open feedback form {arrow}</a>',
+         "Please don't share patient names or private details."),
+        ("💼", "LinkedIn", "Connect or send a message.",
+         f'<a href="{LINKEDIN_URL}" target="_blank" rel="noopener">Open profile {arrow}</a>', ""),
+        ("📧", "Email", "For anything else.",
+         f'<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>', ""),
+    ]
+    # One grid, so all 3 cards are always the same height
+    html = "".join(
+        f'<div class="contact-card"><div class="big">{icon}</div><div class="c-title">{title}</div>'
+        f'<p>{text}</p>{link}<div class="c-note">{note}</div></div>'
+        for icon, title, text, link, note in cards)
+    st.markdown(f'<div class="contact-grid">{html}</div>', unsafe_allow_html=True)
 
 
 def library_page():
@@ -580,6 +593,7 @@ page = st.navigation({"Calculators": [bmi_pg, calories_pg, ideal_pg, protein_pg,
                       "": [home_pg, diet_pg, contact_pg]},
                      position="top")
 page.run()
+close_menu_on_phones()
 save_details_to_url()
 site_footer([(home_pg, "Home"), (bmi_pg, "BMI"), (calories_pg, "Calories"),
              (food_pg, "Food Database"), (diet_pg, "Diet Chart")])
