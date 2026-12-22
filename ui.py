@@ -69,31 +69,11 @@ def bmi_bar(bmi, cutoffs):
     """, unsafe_allow_html=True)
 
 
-def disclaimer():
-    st.markdown('<div class="disclaimer">⚠️ For learning only, not medical advice.</div>',
-                unsafe_allow_html=True)
-    links = maker_links()
-    st.markdown(f'<div class="maker">{APP_NAME} · Made by <b>{AUTHOR}</b>'
-                f'{" · " + links if links else ""}</div>', unsafe_allow_html=True)
-
-
 # Colour for each exchange group (same colours as the PDF)
 GROUP_CLASS = {"Milk": "blue", "Vegetable": "green", "Fruit": "orange",
                "Starch": "amber", "Meat": "red", "Fat": "purple", "Sugar": "pink"}
 MEAL_ICONS = {"Breakfast": "🌅", "Mid-morning": "🍎", "Lunch": "🍛",
               "Evening snack": "☕", "Dinner": "🌙"}
-
-
-def hero(title, subtitle, stats):
-    """Big green banner with small stat chips, e.g. stats=[("9", "tools"), ...]."""
-    chips = "".join(f'<div class="hero-chip"><b>{n}</b> {label}</div>' for n, label in stats)
-    st.markdown(f"""
-    <div class="hero">
-      <div class="hero-badge">🎓 For UAF nutrition students</div>
-      <h1>{title}</h1>
-      <p>{subtitle}</p>
-      <div class="hero-chips">{chips}</div>
-    </div>""", unsafe_allow_html=True)
 
 
 def exchange_pills(exchanges):
@@ -104,18 +84,21 @@ def exchange_pills(exchanges):
     st.markdown(f'<div class="pill-row">{pills}</div>', unsafe_allow_html=True)
 
 
-def meal_card(meal, time, items):
-    """One meal as a card. items = [{"count": 2, "group": "Starch", "example": "..."}]"""
+def meal_card_html(meal, time, items):
+    """HTML for one meal card. items = [{"count": 2, "group": "Starch", "portion": "..."}]"""
     rows = "".join(
         f'<div class="meal-item"><span class="dot {GROUP_CLASS[it["group"]]}"></span>'
         f'<b>{it["count"]}&nbsp;{it["group"]}</b><span class="ex">{it["portion"]}</span></div>'
         for it in items)
-    st.markdown(f"""
-    <div class="meal-card">
+    return f"""<div class="meal-card">
       <div class="meal-head"><span class="meal-icon">{MEAL_ICONS.get(meal, "🍽️")}</span>
         <div><div class="meal-name">{meal}</div><div class="meal-time">{time}</div></div></div>
       {rows}
-    </div>""", unsafe_allow_html=True)
+    </div>"""
+
+
+def meal_card(meal, time, items):
+    st.markdown(meal_card_html(meal, time, items), unsafe_allow_html=True)
 
 
 def details_summary(weight, height, age, gender):
@@ -123,18 +106,41 @@ def details_summary(weight, height, age, gender):
     return f"👤 {weight:g} kg · {height:g} cm · {age} years · {gender}"
 
 
-def maker_links():
-    """'LinkedIn · Email' links, only for the ones that are filled in."""
-    links = []
-    if LINKEDIN_URL:
-        links.append(f'<a href="{LINKEDIN_URL}" target="_blank">LinkedIn</a>')
-    if CONTACT_EMAIL:
-        links.append(f'<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>')
-    return " · ".join(links)
+def button(page, label, style="solid", key="", center=False):
+    """A page link that looks like a round button. style = solid, line or white (see style.css)."""
+    with st.container(key=f"btn_{style}_{key}{'_center' if center else ''}"):
+        st.page_link(page, label=label)
 
 
-def sidebar_footer():
-    links = maker_links()
-    st.markdown(f'<div class="side-foot">Made by <b>{AUTHOR}</b> 💚 in Pakistan<br>'
-                f'{links + "<br>" if links else ""}v1.0 · For learning only</div>',
+def section_title(before, orange, after="", text=""):
+    """Big centred heading with one orange word, e.g. HOW <SMARTDIETPK> WORKS."""
+    st.markdown(f'<div class="sec-title">{before} <span>{orange}</span> {after}</div>'
+                f'<div class="sec-line"></div>' + (f'<p class="sec-text">{text}</p>' if text else ""),
                 unsafe_allow_html=True)
+
+
+def site_footer(pages):
+    """Footer on every page: brand, quick links, contact, disclaimer. pages = [(page, label), ...]"""
+    with st.container(key="site_footer"):
+        c1, c2, c3 = st.columns([1.3, 1, 1.3])
+        with c1:
+            st.markdown(f'''<div class="foot-brand">SmartDiet<span>PK</span></div>
+            <div class="foot-small">Smart nutrition helper for Pakistani students.<br>
+            Calculators, Pakistani foods and diet charts in one place.</div>
+            <div class="disclaimer">⚠️ For learning only, not medical advice.</div>''',
+                        unsafe_allow_html=True)
+        with c2:
+            st.markdown('<div class="foot-head">Quick links</div>', unsafe_allow_html=True)
+            for page, label in pages:
+                st.page_link(page, label=label)
+        with c3:
+            st.markdown('<div class="foot-head">Contact the maker</div>', unsafe_allow_html=True)
+            rows = [("👤", f"<b>{AUTHOR}</b>")]
+            if LINKEDIN_URL:
+                rows.append(("in", f'<a href="{LINKEDIN_URL}" target="_blank">LinkedIn profile</a>'))
+            if CONTACT_EMAIL:
+                rows.append(("@", f'<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>'))
+            st.markdown("".join(f'<div class="contact"><span class="c-icon">{i}</span>{t}</div>'
+                                for i, t in rows), unsafe_allow_html=True)
+        st.markdown(f'<div class="copyright">© 2026 {APP_NAME} · Made with 🧡 by <b>{AUTHOR}</b> in Pakistan</div>',
+                    unsafe_allow_html=True)

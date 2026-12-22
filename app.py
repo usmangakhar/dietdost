@@ -3,7 +3,6 @@
 # Look lives in ui.py and style.css.
 import os
 import streamlit as st
-import streamlit.components.v1 as components
 from calculators import (check_body, calculate_bmi, bmi_category, BMI_STANDARDS,
                          healthy_weight_range, calculate_bmr, calculate_tdee, ACTIVITY_LEVELS,
                          calculate_ibw, calculate_protein, protein_groups_for, PROTEIN_NEEDS)
@@ -14,15 +13,14 @@ from recipe import analyze_recipe
 from diet_chart import make_diet_plan, conditions_for, allowed_goals, MEAL_TIMES
 from pdf_export import make_diet_pdf
 from about import APP_NAME
-from ui import (load_css, page_header, result_card, feature_card, bmi_bar, disclaimer,
-                hero, exchange_pills, meal_card, sidebar_footer, details_summary)
+from ui import (load_css, page_header, result_card, feature_card, bmi_bar, exchange_pills,
+                meal_card, meal_card_html, details_summary, button, section_title, site_footer)
 
 HERE = os.path.dirname(__file__)
 st.set_page_config(page_title=APP_NAME, page_icon=os.path.join(HERE, "assets", "icon.svg"),
                    layout="wide")
 load_css(os.path.join(HERE, "style.css"))
-st.logo(os.path.join(HERE, "assets", "logo.svg"), size="large",
-        icon_image=os.path.join(HERE, "assets", "icon.svg"))
+st.logo(os.path.join(HERE, "assets", "logo.svg"), size="large")
 
 
 # ================= YOUR DETAILS =================
@@ -85,26 +83,97 @@ load_details()
 
 # ================= PAGES =================
 def home_page():
+    n_foods = len(search_foods(""))
+
+    # ---- 1. Hero: big title + button on the left, plate with results on the right ----
+    with st.container(key="hero"):
+        left, right = st.columns([1.1, 1], vertical_alignment="center")
+        with left:
+            st.markdown("""
+            <div class="hero-side">SmartDietPK</div>
+            <span class="hero-tag">🎓 For nutrition students in Pakistan</span>
+            <div class="hero-title">Eat smart, <span>the Pakistani way</span></div>
+            <div class="hero-bar"></div>
+            <p class="hero-text">BMI, calories, Pakistani foods and full diet charts in one place.
+            Free, simple, and built for desi food.</p>""", unsafe_allow_html=True)
+            button(diet_pg, "Make a diet chart", "solid", "hero")
+        with right:
+            st.markdown("""
+            <div class="hero-visual">
+              <div class="plate">🍛</div>
+              <div class="float f1"><span class="i">🔥</span><div>Daily calories<b>1,850 kcal</b></div></div>
+              <div class="float f2"><span class="i">⚖️</span><div>BMI<b>22.0 · Normal</b></div></div>
+              <div class="float f3"><span class="i">🥚</span><div>Protein<b>48 g a day</b></div></div>
+            </div>""", unsafe_allow_html=True)
+
+    st.markdown(f"""<div class="strip"><span>WHO growth data</span><span>Mifflin-St Jeor</span>
+        <span>Devine formula</span><span>Exchange lists</span><span>{n_foods} desi foods</span></div>""",
+                unsafe_allow_html=True)
+
+    # ---- 2. How it works: 3 numbered steps ----
+    section_title("How", "SmartDietPK", "works")
+    steps = [("01", "📝", "Enter your details", "Weight, height, age and gender. Type them once, every tool uses them."),
+             ("02", "🧮", "Pick a tool", "BMI, calories, protein, child growth, foods or recipes."),
+             ("03", "📄", "Get your chart", "A full Pakistani diet chart you can download as a PDF.")]
+    for col, (num, icon, title, text) in zip(st.columns(3), steps):
+        col.markdown(f"""<div class="step"><div class="step-pic"><span class="step-num">{num}</span>
+            <div>{icon}</div></div><h3>{title}</h3><p>{text}</p></div>""", unsafe_allow_html=True)
+    button(bmi_pg, "Start with BMI", "line", "steps", center=True)
+
+    # ---- 3. Orange banner: who is it for ----
+    with st.container(key="banner"):
+        st.markdown("""<div class="banner-title">Who is <span>SmartDietPK</span> for?</div>
+            <p class="banner-text">Made for people who study, teach and care about food in Pakistan.</p>""",
+                    unsafe_allow_html=True)
+        people = [("", "🎓", "Students", "Check your class formulas and practise diet charts."),
+                  ("mid", "👩‍⚕️", "Dietitians", "Quick numbers and a clean PDF for clients."),
+                  ("", "👨‍👩‍👧", "Families", "Know your BMI, calories and child growth.")]
+        for col, (cls, icon, title, text) in zip(st.columns(3), people):
+            col.markdown(f"""<div class="who {cls}"><div class="w-icon">{icon}</div>
+                <h4>{title}</h4><p>{text}</p></div>""", unsafe_allow_html=True)
+
+    # ---- 4. All tools: cards that open the page ----
+    section_title("What's inside", "SmartDietPK", "", "Tap any card to open the tool.")
     tools = [
-        ("⚖️", "BMI", "Check body mass index with South Asian cut-offs.", bmi_pg),
-        ("🔥", "Calories", "BMR and TDEE with two formulas.", calories_pg),
-        ("🎯", "Ideal Weight", "Devine and Hamwi formulas, plus a healthy range.", ideal_pg),
-        ("🥚", "Protein", "Daily protein need for each group.", protein_pg),
-        ("👶", "Child Growth", "WHO z-scores for children 0 to 5 years.", child_pg),
-        ("🍛", "Food Database", "Search Pakistani foods in English or Roman Urdu.", food_pg),
-        ("🧾", "Recipe Analyzer", "Add ingredients, get calories per serving.", recipe_pg),
-        ("📋", "Diet Chart", "Exchange-list diet chart by condition, with PDF.", diet_pg),
+        ("⚖️", "BMI", "South Asian cut-offs.", bmi_pg),
+        ("🔥", "Calories", "BMR and TDEE.", calories_pg),
+        ("🎯", "Ideal Weight", "Devine formula.", ideal_pg),
+        ("🥚", "Protein", "Daily need by group.", protein_pg),
+        ("👶", "Child Growth", "WHO z-scores, 0 to 5 years.", child_pg),
+        ("🍛", "Food Database", f"{n_foods} Pakistani foods.", food_pg),
+        ("🧾", "Recipe Analyzer", "Calories per serving.", recipe_pg),
+        ("📋", "Diet Chart", "By condition, with PDF.", diet_pg),
     ]
-    hero("Assalam o Alaikum! 👋",
-         "Your smart nutrition study helper. Calculators, Pakistani foods and diet charts "
-         "in one place. Tap a card below to start.",
-         [(str(len(tools)), "tools"), (str(len(search_foods(""))), "Pakistani foods"),
-          ("WHO", "growth data"), ("PDF", "diet charts")])
-    for start in range(0, len(tools), 3):
-        cols = st.columns(3)
-        for col, (icon, title, text, page) in zip(cols, tools[start:start + 3]):
+    for start in range(0, len(tools), 4):
+        for col, (icon, title, text, page) in zip(st.columns(4), tools[start:start + 4]):
             with col:
                 feature_card(icon, title, text, page)
+
+    # ---- 5. Diet chart feature: text on the left, sample meal card on the right ----
+    st.write("")
+    left, right = st.columns([1, 1.1], vertical_alignment="center", gap="large")
+    with left:
+        st.markdown("""<div class="split-title">Pakistani diet charts <span>in one click</span></div>
+            <p class="split-text">Uses the exchange list method you learn in class, with roti, daal,
+            chawal and sabzi portions.</p>
+            <ul class="split-list"><li>Diabetes, hypertension, kidney and pregnancy</li>
+            <li>1-day or 7-day plans</li><li>Beautiful PDF to print or share</li></ul>""",
+                    unsafe_allow_html=True)
+        button(diet_pg, "Make a diet chart", "line", "split")
+    with right:
+        sample = meal_card_html("Lunch", "1:30 PM", [
+            {"count": 2, "group": "Starch", "portion": "2 small roti"},
+            {"count": 2, "group": "Meat", "portion": "60 g chicken salan"},
+            {"count": 1, "group": "Vegetable", "portion": "1 cup sabzi"},
+            {"count": 1, "group": "Fat", "portion": "1 tsp oil"}])
+        st.markdown(f'<div class="preview">{sample}</div>', unsafe_allow_html=True)
+
+    # ---- 6. Last call to action ----
+    with st.container(key="cta"):
+        st.markdown("""<div class="cta-title">What are you <span>waiting for?</span></div>
+            <p class="cta-text">Start with your BMI. It takes 10 seconds and needs no sign up.</p>""",
+                    unsafe_allow_html=True)
+        button(bmi_pg, "Get started", "solid", "cta")
 
 
 def bmi_page():
@@ -400,28 +469,12 @@ food_pg = st.Page(food_page, title="Food Database", icon="🍛", url_path="foods
 recipe_pg = st.Page(recipe_page, title="Recipe Analyzer", icon="🧾", url_path="recipe")
 diet_pg = st.Page(diet_page, title="Diet Chart", icon="📋", url_path="diet-chart")
 
-page = st.navigation([home_pg, bmi_pg, calories_pg, ideal_pg, protein_pg, child_pg,
-                      food_pg, recipe_pg, diet_pg])
-with st.sidebar:
-    sidebar_footer()
-
-# On phones, close the menu after a page is picked (Streamlit leaves it open).
-# A tiny script adds this to every menu link once.
-components.html("""<script>
-  const doc = window.parent.document;
-  function closeMenu() {
-    if (window.parent.innerWidth >= 768) return;
-    const bar = doc.querySelector('[data-testid="stSidebar"]');
-    const btn = doc.querySelector('[data-testid="stSidebarCollapseButton"] button');
-    if (bar && bar.dataset.collapsed === 'false' && btn) btn.click();
-  }
-  doc.querySelectorAll('[data-testid="stSidebarNavLink"]').forEach(link => {
-    if (!link.dataset.closesMenu) {
-      link.dataset.closesMenu = 'yes';
-      link.addEventListener('click', () => setTimeout(closeMenu, 150));
-    }
-  });
-</script>""", height=0)
+# The menu sits at the top, like a website. Pages are grouped into small drop-down lists.
+page = st.navigation({"": [home_pg, diet_pg],
+                      "Calculators": [bmi_pg, calories_pg, ideal_pg, protein_pg, child_pg],
+                      "Food": [food_pg, recipe_pg]},
+                     position="top")
 page.run()
 save_details_to_url()
-disclaimer()
+site_footer([(home_pg, "Home"), (bmi_pg, "BMI"), (calories_pg, "Calories"),
+             (food_pg, "Food Database"), (diet_pg, "Diet Chart")])

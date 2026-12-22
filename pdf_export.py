@@ -10,13 +10,15 @@ from about import APP_NAME, AUTHOR
 FONT_DIR = os.path.join(os.path.dirname(__file__), "fonts")
 
 # Brand colours (R, G, B)
-GREEN_DARK = (15, 61, 46)
-GREEN = (22, 163, 74)
-GREEN_LIGHT = (240, 253, 244)
-GREY = (100, 116, 139)
-GREY_LIGHT = (248, 250, 252)
-BORDER = (226, 232, 240)
-TEXT = (15, 23, 42)
+BRAND = (245, 124, 0)          # orange (same as the app)
+BRAND_DARK = (230, 81, 0)      # dark orange
+YELLOW = (255, 179, 0)
+CREAM = (255, 246, 234)
+SOFT = (255, 228, 196)         # light orange text on the orange band
+GREY = (107, 107, 107)
+GREY_LIGHT = (255, 250, 243)
+BORDER = (240, 228, 212)
+TEXT = (26, 26, 26)
 
 # One colour per exchange group (same colours as the app)
 GROUP_COLORS = {
@@ -35,10 +37,12 @@ class DietPDF(FPDF):
     """Our own PDF type: adds a header and footer to every page."""
 
     def header(self):
-        # Green band across the top
-        self.set_fill_color(*GREEN_DARK)
+        # Orange band across the top, with a thin yellow line under it
+        self.set_fill_color(*BRAND)
         self.rect(0, 0, 210, 30, style="F")
-        self.set_fill_color(*GREEN)
+        self.set_fill_color(*BRAND_DARK)
+        self.rect(140, 0, 70, 30, style="F")
+        self.set_fill_color(*YELLOW)
         self.rect(0, 30, 210, 1.5, style="F")
         # Logo text
         self.set_xy(15, 8)
@@ -47,7 +51,7 @@ class DietPDF(FPDF):
         self.cell(60, 10, APP_NAME)
         self.set_xy(15, 18)
         self.set_font("Inter", "", 9)
-        self.set_text_color(187, 247, 208)
+        self.set_text_color(*SOFT)
         self.cell(80, 5, "Personalised Diet Chart  |  Exchange List Method")
         # Date and website on the right
         self.set_xy(110, 10)
@@ -56,7 +60,7 @@ class DietPDF(FPDF):
         self.cell(85, 5, f"{date.today():%d %B %Y}", align="R")
         self.set_xy(110, 16)
         self.set_font("Inter", "", 8)
-        self.set_text_color(187, 247, 208)
+        self.set_text_color(*SOFT)
         self.cell(85, 5, "smartdietpk.streamlit.app", align="R")
         self.set_y(40)
 
@@ -76,11 +80,11 @@ def section_title(pdf, text):
     """Bold title with a small green bar on the left."""
     pdf.ln(3)
     y = pdf.get_y()
-    pdf.set_fill_color(*GREEN)
+    pdf.set_fill_color(*BRAND)
     pdf.rect(15, y + 1, 1.5, 6, style="F")
     pdf.set_xy(19, y)
     pdf.set_font("Inter", "B", 13)
-    pdf.set_text_color(*GREEN_DARK)
+    pdf.set_text_color(*BRAND_DARK)
     pdf.cell(0, 8, text, new_x="LMARGIN", new_y="NEXT")
     pdf.ln(1)
 
@@ -111,7 +115,7 @@ def patient_card(pdf, person, plan):
 def stat_tiles(pdf, plan):
     """Four coloured boxes: calories, carbs, protein, fat."""
     g = plan["grams"]
-    tiles = [("CALORIES", f"{plan['kcal']}", "kcal / day", GREEN),
+    tiles = [("CALORIES", f"{plan['kcal']}", "kcal / day", BRAND),
              ("CARBS", f"{g['carbs']}", "grams", GROUP_COLORS["Starch"]),
              ("PROTEIN", f"{g['protein']}", "grams", GROUP_COLORS["Meat"]),
              ("FAT", f"{g['fat']}", "grams", GROUP_COLORS["Fat"])]
@@ -170,7 +174,7 @@ def draw_day(pdf, day, chart):
     pdf.set_font("Inter", "", 8.5)
     pdf.set_text_color(*TEXT)
     pdf.set_draw_color(*BORDER)
-    heading = FontFace(emphasis="BOLD", color=(255, 255, 255), fill_color=GREEN_DARK)
+    heading = FontFace(emphasis="BOLD", color=(255, 255, 255), fill_color=BRAND_DARK)
     with pdf.table(col_widths=(22, 30, 128), line_height=4.2, padding=1.6,
                    headings_style=heading, cell_fill_color=GREY_LIGHT,
                    cell_fill_mode="ROWS", borders_layout="HORIZONTAL_LINES",
@@ -194,9 +198,9 @@ def tips_box(pdf, tips):
         pdf.add_page()
     section_title(pdf, "Tips for this condition")
     y = pdf.get_y()
-    pdf.set_fill_color(*GREEN_LIGHT)
+    pdf.set_fill_color(*CREAM)
     pdf.rect(15, y, 180, height, style="F", round_corners=True, corner_radius=3)
-    pdf.set_fill_color(*GREEN)
+    pdf.set_fill_color(*BRAND)
     pdf.rect(15, y, 1.5, height, style="F")
     pdf.set_font("Inter", "", 9.5)
     pdf.set_text_color(*TEXT)
