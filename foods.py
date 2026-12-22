@@ -4,20 +4,18 @@
 # All values are per 100 g.
 # TODO: verify with teacher (all nutrient values are estimates from general food tables)
 import difflib
-import os
 import sqlite3
-from build_db import build_database, DB_FILE
+from build_db import build_database, database_is_current, DB_FILE
 
 NUTRIENTS = ["kcal", "protein_g", "carbs_g", "fat_g", "fiber_g"]
 
-# Build the database if it is missing, or if foods.csv was changed after it was built
-CSV_FILE = os.path.join(os.path.dirname(__file__), "data", "foods.csv")
-if not os.path.exists(DB_FILE) or os.path.getmtime(CSV_FILE) > os.path.getmtime(DB_FILE):
-    build_database()
-
 
 def run_query(sql, params=()):
-    """Run a SELECT and return a list of dictionaries."""
+    """Run a SELECT and return a list of dictionaries.
+    First checks that the database matches foods.csv (by content, not file dates),
+    and rebuilds it if not. So a changed CSV is used at once, even while the app runs."""
+    if not database_is_current():
+        build_database()
     conn = sqlite3.connect(DB_FILE)
     conn.row_factory = sqlite3.Row      # lets us use row["name_en"]
     rows = conn.execute(sql, params).fetchall()
@@ -101,3 +99,19 @@ def nutrients_for(food, grams):
     values = {n: round(food[n] * factor, 1) for n in NUTRIENTS}
     values["kcal"] = round(values["kcal"])          # energy without decimals
     return values
+
+
+def piece_text(food):
+    """'almond (1.2 g)' for foods that come in pieces, else None."""
+    if not food.get("piece_g"):
+        return None
+    return f"{food['piece_name']} ({food['piece_g']:g} g)"
+
+
+def grams_for(food, amount, by_piece=False):
+    """Turn what the student typed into grams. 10 almonds -> 10 x 1.2 g = 12 g."""
+    if by_piece:
+        if not food.get("piece_g"):
+            raise ValueError(f"{food['name_en']} has no piece size. Use grams.")
+        return round(amount * food["piece_g"], 1)
+    return amount

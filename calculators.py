@@ -79,7 +79,7 @@ def calculate_bmr(weight_kg, height_cm, age, gender, formula="Mifflin-St Jeor"):
             bmr = bmr - 161
     else:
         # Harris-Benedict (revised 1984 version)
-        # TODO: verify with teacher (some books use the 1919 numbers)
+        # Awish: keep both formulas. Mifflin-St Jeor stays the default.
         if gender == "Male":
             bmr = 88.362 + 13.397 * weight_kg + 4.799 * height_cm - 5.677 * age
         else:

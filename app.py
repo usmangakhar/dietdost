@@ -8,19 +8,21 @@ from calculators import (check_body, calculate_bmi, bmi_category, BMI_STANDARDS,
                          calculate_ibw, calculate_protein, protein_groups_for, PROTEIN_NEEDS)
 from growth import (check_child, child_zscore, weight_for_height_zscore, is_implausible,
                     weight_status, height_status, wfh_status)
-from foods import search_foods, nutrients_for, get_categories, food_label
+from foods import search_foods, nutrients_for, get_categories, food_label, piece_text, grams_for
 from recipe import analyze_recipe
-from diet_chart import make_diet_plan, conditions_for, allowed_goals, MEAL_TIMES, MEAL_SHARES, meal_kcal
+from diet_chart import make_diet_plan, conditions_for, allowed_goals, MEAL_TIMES, MEAL_SHARES, meal_kcal, format_amount
 from recipe_library import RECIPES, ideas_for_meal, why_not_suitable, suitable_recipes
+from exchange_list import ALL_GROUPS, EXCHANGES, EXCHANGE_FOODS, SOURCE, source_label
 from pdf_export import make_diet_pdf
-from about import APP_NAME
-from ui import (load_css, page_header, result_card, feature_card, bmi_bar, exchange_pills,
+from about import APP_NAME, AUTHOR, AUTHOR_ROLE, LINKEDIN_URL, CONTACT_EMAIL
+from ui import (moving_background, load_css, page_header, result_card, card, card_row, meal_grid, feature_card, bmi_bar_html, exchange_pills,
                 meal_card, meal_card_html, details_summary, button, section_title, site_footer)
 
 HERE = os.path.dirname(__file__)
 st.set_page_config(page_title=APP_NAME, page_icon=os.path.join(HERE, "assets", "icon.svg"),
                    layout="wide")
 load_css(os.path.join(HERE, "style.css"))
+moving_background()   # soft food icons floating behind every page
 st.logo(os.path.join(HERE, "assets", "logo.svg"), size="large")
 
 
@@ -60,18 +62,18 @@ def details():
 
 
 def details_box():
-    """Input boxes for the person's details, at the top of each adult page (works on phones).
+    """Your details, always open at the top of each adult page (works on phones too).
     Returns True if the values look possible, otherwise shows the problems and returns False."""
-    weight, height, age, gender = details()
-    with st.expander(details_summary(weight, height, age, gender) + "  ·  tap to change"):
+    with st.container(border=True, key="details"):
+        st.markdown('<div class="box-title">👤 Your details</div>', unsafe_allow_html=True)
         c1, c2, c3, c4 = st.columns(4)
         # No min/max on the boxes: every value reaches our own check below, which shows
         # a clear red message (the browser's own message only shows on hover).
         c1.number_input("Weight (kg)", step=0.5, key="weight")
         c2.number_input("Height (cm)", step=0.5, key="height")
-        c3.number_input("Age (years, whole)", step=1, key="age",
+        c3.number_input("Age (years)", step=1, key="age",
                         help="These tools are for adults. For children 0 to 5 years use Child Growth.")
-        c4.radio("Gender", ["Male", "Female"], horizontal=True, key="gender")
+        c4.selectbox("Gender", ["Male", "Female"], key="gender")
         st.caption("Allowed: weight 25 to 250 kg · height 120 to 220 cm · age 18 to 100 (whole years)")
     problems = check_body(*details()[:3])
     for p in problems:
@@ -107,16 +109,19 @@ def home_page():
               <div class="float f3"><span class="i">🥚</span><div>Protein<b>48 g a day</b></div></div>
             </div>""", unsafe_allow_html=True)
 
-    st.markdown(f"""<div class="strip"><span>WHO growth data</span><span>Mifflin-St Jeor</span>
-        <span>Devine formula</span><span>Exchange lists</span><span>{n_foods} desi foods</span></div>""",
+    tags = ["WHO growth data", "Mifflin-St Jeor", "Harris-Benedict", "Devine formula", "Exchange lists",
+            f"{n_foods} desi foods", f"{len(RECIPES)} recipes", "6-meal plans", "Diabetes & kidney diets",
+            "Roman Urdu search", "PDF diet charts"]
+    st.markdown(f'<div class="strip">{"".join(f"<span>{t}</span>" for t in tags)}</div>',
                 unsafe_allow_html=True)
 
     # ---- 2. How it works: 3 numbered steps ----
     section_title("How", "SmartDietPK", "works")
     steps = [("01", "📝", "Enter your details", "Weight, height, age and gender. Type them once, every tool uses them."),
              ("02", "🧮", "Pick a tool", "BMI, calories, protein, child growth, foods or recipes."),
-             ("03", "📄", "Get your chart", "A full Pakistani diet chart you can download as a PDF.")]
-    for col, (num, icon, title, text) in zip(st.columns(3), steps):
+             ("03", "🍽️", "Get 6 meals", "Calories shared over 6 meals, each with its target and recipe ideas."),
+             ("04", "📄", "Download the PDF", "A clean Pakistani diet chart to print or share.")]
+    for col, (num, icon, title, text) in zip(st.columns(4), steps):
         col.markdown(f"""<div class="step"><div class="step-pic"><span class="step-num">{num}</span>
             <div>{icon}</div></div><h3>{title}</h3><p>{text}</p></div>""", unsafe_allow_html=True)
     button(bmi_pg, "Start with BMI", "line", "steps", center=True)
@@ -189,17 +194,13 @@ def bmi_page():
     category = bmi_category(bmi, standard)
     low, high = healthy_weight_range(height, standard)
 
-    c1, c2 = st.columns([1, 2])
-    with c1:
-        result_card("Your BMI", bmi, "kg/m²", category, hint=f"Healthy weight: {low} to {high} kg")
-    with c2:
-        with st.container(border=True):
-            st.markdown("**Where you are on the scale**")
-            cutoffs = [upper for upper, _ in BMI_STANDARDS[standard][:3]]
-            bmi_bar(bmi, cutoffs)
-            st.caption(f"{standard}: underweight under {cutoffs[0]}, normal {cutoffs[0]} to "
-                       f"{cutoffs[1] - 0.1:g}, overweight {cutoffs[1]:g} to {cutoffs[2] - 0.1:g}, "
-                       f"obese {cutoffs[2]:g}+. For adults 18+ only.")
+    cutoffs = [upper for upper, _ in BMI_STANDARDS[standard][:3]]
+    scale = (f'<div class="result-card accent-orange"><div class="label">Where you are on the scale</div>'
+             f'{bmi_bar_html(bmi, cutoffs)}<div class="hint">{standard}: underweight under {cutoffs[0]}, '
+             f'normal {cutoffs[0]} to {cutoffs[1] - 0.1:g}, overweight {cutoffs[1]:g} to {cutoffs[2] - 0.1:g}, '
+             f'obese {cutoffs[2]:g}+. For adults 18+ only.</div></div>')
+    card_row([card("Your BMI", bmi, "kg/m²", category, hint=f"Healthy weight: {low} to {high} kg"), scale],
+             widths="minmax(0, 1fr) minmax(0, 2fr)")
 
 
 def calories_page():
@@ -209,7 +210,8 @@ def calories_page():
     weight, height, age, gender = details()
     with st.container(border=True):
         c1, c2 = st.columns(2)
-        formula = c1.selectbox("BMR formula", ["Mifflin-St Jeor", "Harris-Benedict"])
+        formula = c1.selectbox("BMR formula", ["Mifflin-St Jeor", "Harris-Benedict"],
+                               help="Harris-Benedict is the revised 1984 version.")
         activity = c2.selectbox("Activity level", list(ACTIVITY_LEVELS.keys()))
 
     try:
@@ -218,12 +220,9 @@ def calories_page():
         st.error(f"⚠️ {e}")
         return
     tdee = calculate_tdee(bmr, activity)
-    c1, c2 = st.columns(2)
-    with c1:
-        result_card("BMR (at rest)", bmr, "kcal/day", hint=f"{formula} formula", accent="blue")
-    with c2:
-        result_card("TDEE (with activity)", tdee, "kcal/day", accent="orange",
-                    hint=f"BMR × {ACTIVITY_LEVELS[activity]}")
+    card_row([card("BMR (at rest)", bmr, "kcal/day", hint=f"{formula} formula", accent="blue"),
+              card("TDEE (with activity)", tdee, "kcal/day", accent="orange",
+                   hint=f"BMR × {ACTIVITY_LEVELS[activity]}")])
 
 
 def ideal_page():
@@ -236,18 +235,14 @@ def ideal_page():
 
     ibw = calculate_ibw(height, gender, ibw_formula)
     low, high = healthy_weight_range(height)
-    c1, c2 = st.columns(2)
-    with c1:
-        if ibw is None:
-            result_card("Ideal weight", "N/A", "", accent="orange",
-                        hint="Devine and Hamwi only work from 5 ft (152 cm). Use the healthy range.")
-        else:
-            difference = round(weight - ibw, 1)
-            result_card("Ideal weight", ibw, "kg",
-                        hint=f"{ibw_formula} formula · you are {difference:+} kg from it")
-    with c2:
-        result_card("Healthy weight range", f"{low:g}–{high:g}", "kg", accent="blue",
-                    hint="Normal BMI with South Asian cut-offs (18.5 to 22.9)")
+    if ibw is None:
+        first = card("Ideal weight", "N/A", "", accent="orange",
+                     hint="Devine and Hamwi only work from 5 ft (152 cm). Use the healthy range.")
+    else:
+        difference = round(weight - ibw, 1)
+        first = card("Ideal weight", ibw, "kg", hint=f"{ibw_formula} formula · you are {difference:+} kg from it")
+    card_row([first, card("Healthy weight range", f"{low:g}–{high:g}", "kg", accent="blue",
+                          hint="Normal BMI with South Asian cut-offs (18.5 to 22.9)")])
 
 
 def protein_page():
@@ -261,13 +256,10 @@ def protein_page():
                              help="Only groups that fit your age and gender are shown.")
 
     protein = calculate_protein(weight, group, gender, age)
-    c1, c2 = st.columns(2)
-    with c1:
-        result_card("Protein per day", protein, "g", accent="red",
-                    hint=f"{PROTEIN_NEEDS[group]} g per kg body weight")
-    with c2:
-        result_card("Per meal (3 meals)", round(protein / 3), "g", accent="orange",
-                    hint="Split evenly across the day")
+    card_row([card("Protein per day", protein, "g", accent="red",
+                   hint=f"{PROTEIN_NEEDS[group]} g per kg body weight"),
+              card("Per meal (3 meals)", round(protein / 3), "g", accent="orange",
+                   hint="Split evenly across the day")])
 
 
 def child_page():
@@ -301,17 +293,11 @@ def child_page():
     if errors:
         return
 
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        result_card("Weight-for-age", wz, "z", weight_status(wz))
-    with c2:
-        result_card("Height-for-age", hz, "z", height_status(hz), accent="blue")
-    with c3:
-        name = "Weight-for-length" if child_age < 24 else "Weight-for-height"
-        if fz is None:
-            result_card(name, "N/A", "", accent="orange", hint="Height is outside the WHO table.")
-        else:
-            result_card(name, fz, "z", wfh_status(fz), accent="purple")
+    name = "Weight-for-length" if child_age < 24 else "Weight-for-height"
+    third = (card(name, "N/A", "", accent="orange", hint="Height is outside the WHO table.") if fz is None
+             else card(name, fz, "z", wfh_status(fz), accent="purple"))
+    card_row([card("Weight-for-age", wz, "z", weight_status(wz)),
+              card("Height-for-age", hz, "z", height_status(hz), accent="blue"), third])
     st.caption("Z-score 0 = average child. Between −2 and +2 is the normal range. "
                "Under 2 years, measure length lying down.")
 
@@ -337,41 +323,76 @@ def food_page():
     st.caption("Values are per 100 g.")
 
     with st.container(border=True):
-        c1, c2 = st.columns([2, 1])
+        st.markdown('<div class="box-title">🧮 How much did you eat?</div>', unsafe_allow_html=True)
+        c1, c2, c3 = st.columns([2, 1, 1])
         names = [food_label(f) for f in results]
         choice = c1.selectbox("Pick a food", names)
-        grams = c2.number_input("Amount (g)", value=100.0, step=10.0)
+        food = results[names.index(choice)]
+        piece = piece_text(food)          # e.g. "almond (1.2 g)" or None
+        units = ["Grams", f"Pieces ({piece})"] if piece else ["Grams"]
+        unit = c2.selectbox("Count by", units, help="Pieces are shown only for foods that come in pieces.")
+        by_piece = unit != "Grams"
+        amount = c3.number_input("How many pieces" if by_piece else "Amount (g)",
+                                 value=1.0 if by_piece else 100.0, step=1.0 if by_piece else 10.0)
 
-    if not 0 < grams <= 5000:
-        st.error(f"⚠️ Amount must be more than 0 and at most 5000 g (you entered {grams:g}).")
+    if amount <= 0:
+        st.error(f"⚠️ Amount must be more than 0 (you entered {amount:g}).")
         return
-    food = results[names.index(choice)]
+    grams = grams_for(food, amount, by_piece)
+    if grams > 5000:
+        st.error(f"⚠️ That is {grams:g} g. The most is 5000 g.")
+        return
     n = nutrients_for(food, grams)
-    c1, c2, c3, c4 = st.columns(4)
-    with c1: result_card("Energy", n["kcal"], "kcal")
-    with c2: result_card("Protein", n["protein_g"], "g", accent="red")
-    with c3: result_card("Carbs", n["carbs_g"], "g", accent="amber")
-    with c4: result_card("Fat", n["fat_g"], "g", accent="purple", hint=f"Fibre: {n['fiber_g']} g")
+    if by_piece:
+        st.caption(f"{amount:g} × {piece} = {grams:g} g. Piece weights are estimates, to be checked.")
+    card_row([card("Energy", round(n["kcal"]), "kcal", hint=f"for {grams:g} g"),
+              card("Protein", n["protein_g"], "g", accent="red"),
+              card("Carbs", n["carbs_g"], "g", accent="amber"),
+              card("Fat", n["fat_g"], "g", accent="purple", hint=f"Fibre: {n['fiber_g']} g")])
 
 
 def recipe_page():
     page_header("🧾", "Recipe Analyzer", "Add the ingredients of a recipe to see its nutrients")
     all_names = [food_label(f) for f in search_foods("")]
+    ss = st.session_state
+    if "recipe_rows" not in ss:          # a simple chicken pulao to start with
+        ss.recipe_rows = [{"Food": "Chicken breast (cooked) (Murgh)", "Grams": 250.0, "Remove": False},
+                          {"Food": "White rice (boiled) (Chawal)", "Grams": 400.0, "Remove": False},
+                          {"Food": "Onion (Pyaz)", "Grams": 50.0, "Remove": False},
+                          {"Food": "Cooking oil (Tail)", "Grams": 20.0, "Remove": False}]
+        ss.recipe_version = 0
 
+    # 1) Add an ingredient: pick, type grams, press the big button
+    with st.container(border=True, key="add_box"):
+        st.markdown('<div class="box-title">➕ Add an ingredient</div>', unsafe_allow_html=True)
+        c1, c2, c3 = st.columns([2.2, 1, 1], vertical_alignment="bottom")
+        new_food = c1.selectbox("Food", all_names, index=None, placeholder="Type to search, e.g. roti")
+        new_grams = c2.number_input("Grams", value=None, step=10.0, placeholder="e.g. 100")
+        if c3.button("➕ Add to recipe", type="primary", width="stretch"):
+            if new_food and new_grams and new_grams > 0:
+                ss.recipe_rows.append({"Food": new_food, "Grams": float(new_grams), "Remove": False})
+                ss.recipe_version += 1
+                st.rerun()
+            else:
+                st.error("Pick a food and type its grams first.")
+
+    # 2) The list: change grams in the table, tick "Remove" to take a row out
     with st.container(border=True):
-        st.markdown("**Ingredients** (click a cell to change it, use + at the bottom to add a row)")
-        start_rows = [  # a simple chicken pulao the user can edit
-            {"Food": "Chicken breast (cooked) (Murgh)", "Grams": 250},
-            {"Food": "White rice (boiled) (Chawal)", "Grams": 400},
-            {"Food": "Onion (Pyaz)", "Grams": 50},
-            {"Food": "Cooking oil (Tail)", "Grams": 20},
-        ]
+        st.markdown('<div class="box-title">🥘 Your recipe</div>', unsafe_allow_html=True)
+        st.caption("Click a number to change it. Tick Remove to take an ingredient out.")
         rows = st.data_editor(
-            start_rows, num_rows="dynamic", hide_index=True, width="stretch",
+            ss.recipe_rows, key=f"recipe_editor_{ss.recipe_version}", num_rows="fixed",
+            hide_index=True, width="stretch",
             column_config={
-                "Food": st.column_config.SelectboxColumn("Food", options=all_names),
-                "Grams": st.column_config.NumberColumn("Grams", step=10),
+                "Food": st.column_config.SelectboxColumn("Food", options=all_names, width="large"),
+                "Grams": st.column_config.NumberColumn("Grams", step=10, format="%g g"),
+                "Remove": st.column_config.CheckboxColumn("Remove", width="small"),
             })
+        if any(r.get("Remove") for r in rows):
+            ss.recipe_rows = [r for r in rows if not r.get("Remove")]
+            ss.recipe_version += 1
+            st.rerun()
+        ss.recipe_rows = list(rows)
         servings = st.number_input("Number of servings (whole)", value=4, step=1)
 
     try:
@@ -387,15 +408,44 @@ def recipe_page():
     total, one = result["total"], result["per_serving"]
 
     st.markdown(f"#### Per serving (1 of {servings})")
-    c1, c2, c3, c4 = st.columns(4)
-    with c1: result_card("Energy", one["kcal"], "kcal")
-    with c2: result_card("Protein", one["protein_g"], "g", accent="red")
-    with c3: result_card("Carbs", one["carbs_g"], "g", accent="amber")
-    with c4: result_card("Fat", one["fat_g"], "g", accent="purple", hint=f"Fibre: {one['fiber_g']} g")
+    card_row([card("Energy", one["kcal"], "kcal"),
+              card("Protein", one["protein_g"], "g", accent="red"),
+              card("Carbs", one["carbs_g"], "g", accent="amber"),
+              card("Fat", one["fat_g"], "g", accent="purple", hint=f"Fibre: {one['fiber_g']} g")])
 
     split = result["energy_split"]
     st.caption(f"Whole recipe: {total['kcal']} kcal from {result['total_grams']} g of food. "
                f"Energy from carbs {split['Carbs']}%, protein {split['Protein']}%, fat {split['Fat']}%.")
+
+
+def exchange_page():
+    page_header("📚", "Exchange List", "What one exchange gives, and which foods make one exchange")
+    st.info(f"📖 Source: **{SOURCE}**. Pakistani foods that are not in this list come from **USDA FoodData Central** "
+            "(see the Source column). Foods marked **To be checked** are never used in the diet chart.")
+    st.markdown("#### What 1 exchange gives")
+    rows = [{"Group": g, "Type": v["label"], "Carbs (g)": v["carbs"], "Protein (g)": v["protein"],
+             "Fat (g)": v["fat"], "kcal": v["kcal"], "Used in chart": "Yes" if v["used"] else "No",
+             "Note": v["note"]} for g, v in ALL_GROUPS.items()]
+    st.dataframe(rows, hide_index=True, width="stretch")
+    st.markdown("#### Foods: 1 exchange =")
+    group = st.selectbox("Group", list(EXCHANGES), key="ex_group")
+    rows = [{"Amount": format_amount(r["amount"]),
+             "Food": r["singular"] if r["amount"] <= 1 else r["plural"],
+             "Meals": ", ".join(r["when"]).replace("main", "lunch/dinner"),
+             "Source": source_label(r)}
+            for r in EXCHANGE_FOODS if r["group"] == group]
+    st.dataframe(rows, hide_index=True, width="stretch")
+
+
+def contact_page():
+    page_header("✉️", "Contact us", "Questions, ideas or feedback about SmartDietPK")
+    cols = st.columns(3)
+    cols[0].markdown(f'''<div class="contact-card"><div class="big">👤</div><h4>{AUTHOR}</h4>
+        <p>{AUTHOR_ROLE}</p></div>''', unsafe_allow_html=True)
+    cols[1].markdown(f'''<div class="contact-card"><div class="big">💼</div><h4>LinkedIn</h4>
+        <a href="{LINKEDIN_URL}" target="_blank">Open profile</a></div>''', unsafe_allow_html=True)
+    cols[2].markdown(f'''<div class="contact-card"><div class="big">📧</div><h4>Email</h4>
+        <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></div>''', unsafe_allow_html=True)
 
 
 def library_page():
@@ -428,13 +478,13 @@ def library_page():
                     {tags}<span class="tag check">{r["status"].split(" (")[0]}</span>''', unsafe_allow_html=True)
                 if reason:
                     st.error(f"Not suitable: {reason}")
-                with st.expander("Ingredients (per ingredient)"):
-                    rows = [{"Ingredient": i["food"], "Grams": round(i["grams"]), "kcal": round(i["kcal"]),
-                             "Carbs (g)": i["carbs_g"], "Protein (g)": i["protein_g"], "Fat (g)": i["fat_g"]}
-                            for i in r["ingredients"]]
-                    rows.append({"Ingredient": "TOTAL", "Grams": r["grams"], "kcal": t["kcal"],
-                                 "Carbs (g)": t["carbs_g"], "Protein (g)": t["protein_g"], "Fat (g)": t["fat_g"]})
-                    st.dataframe(rows, hide_index=True, width="stretch")
+                # Every ingredient, always visible (no click to open)
+                rows = [{"Ingredient": i["food"], "Grams": round(i["grams"]), "kcal": round(i["kcal"]),
+                         "Carbs (g)": i["carbs_g"], "Protein (g)": i["protein_g"], "Fat (g)": i["fat_g"]}
+                        for i in r["ingredients"]]
+                rows.append({"Ingredient": "TOTAL", "Grams": r["grams"], "kcal": t["kcal"],
+                             "Carbs (g)": t["carbs_g"], "Protein (g)": t["protein_g"], "Fat (g)": t["fat_g"]})
+                st.dataframe(rows, hide_index=True, width="stretch")
 
 
 def diet_page():
@@ -444,7 +494,7 @@ def diet_page():
     weight, height, age, gender = details()
     with st.container(border=True):
         c1, c2, c3 = st.columns(3)
-        person_name = c1.text_input("Patient name", value="Patient")
+        person_name = c1.text_input("Patient name", placeholder="e.g. Ayesha Faiz") or "Patient"
         disease = c2.selectbox("Condition", conditions_for(gender, age),
                                help="Pregnancy is shown only for women aged 18 to 50.")
         # The goal starts from the BMI (South Asian cut-offs): lose if 23+, gain if under 18.5
@@ -454,13 +504,15 @@ def diet_page():
         goal = c3.selectbox("Goal", goals, index=goals.index(suggested if suggested in goals else "Keep weight"),
                             help=f"Suggested from BMI {bmi} ({bmi_category(bmi, 'South Asian (WHO Asia)')}). "
                                  "Weight loss or gain is not offered in pregnancy.")
-        c1, c2, _ = st.columns(3)
+        c1, c2, c3 = st.columns(3)
         activity = c1.selectbox("Activity level", list(ACTIVITY_LEVELS.keys()))
-        days = c2.radio("Chart length", [1, 7], horizontal=True, format_func=lambda d: f"{d} day(s)")
+        formula = c2.selectbox("BMR formula", ["Mifflin-St Jeor", "Harris-Benedict"],
+                               help="Harris-Benedict is the revised 1984 version.")
+        days = c3.radio("Chart length", [1, 7], horizontal=True, format_func=lambda d: f"{d} day(s)")
 
     # Same calculators as before: BMR -> TDEE -> diet plan
     try:
-        bmr = calculate_bmr(weight, height, age, gender)
+        bmr = calculate_bmr(weight, height, age, gender, formula)
     except ValueError as e:
         st.error(f"⚠️ {e}")
         return
@@ -468,36 +520,34 @@ def diet_page():
     plan = make_diet_plan(tdee, goal, disease, days, weight_kg=weight, gender=gender, age=age)
     g, t = plan["grams"], plan["totals"]
     # The whole chain in one line, so students can follow the maths
-    st.markdown(f'''<div class="chain">BMI <b>{bmi}</b> → BMR <b>{bmr}</b> kcal → TDEE <b>{tdee}</b> kcal
+    st.markdown(f'''<div class="chain">BMI <b>{bmi}</b> → BMR <b>{bmr}</b> kcal ({formula}) → TDEE <b>{tdee}</b> kcal
         ({activity.split(" (")[0].lower()}) → {goal.lower()} → <b>{plan["kcal"]} kcal</b> a day →
         6 meals (25 / 15 / 25 / 10 / 20 / 5 %)</div>''', unsafe_allow_html=True)
     for w in plan["warnings"]:
         st.warning(f"⚠️ {w}")
 
-    c1, c2, c3, c4 = st.columns(4)
-    with c1: result_card("Calories", plan["kcal"], "kcal", hint=f"Chart gives {t['kcal']} kcal")
-    with c2: result_card("Carbs", g["carbs"], "g", accent="amber", hint=f"Chart gives {t['carbs']} g")
-    with c3: result_card("Protein", g["protein"], "g", accent="red", hint=f"Chart gives {t['protein']} g")
-    with c4: result_card("Fat", g["fat"], "g", accent="purple", hint=f"Chart gives {t['fat']} g")
+    card_row([card("Calories", plan["kcal"], "kcal", hint=f"Chart gives {t['kcal']} kcal"),
+              card("Carbs", g["carbs"], "g", accent="amber", hint=f"Chart gives {t['carbs']} g"),
+              card("Protein", g["protein"], "g", accent="red", hint=f"Chart gives {t['protein']} g"),
+              card("Fat", g["fat"], "g", accent="purple", hint=f"Chart gives {t['fat']} g")])
 
     st.markdown("#### Exchanges per day")
     exchange_pills(plan["exchanges"])
 
-    # Each day: meal cards in time order, two per row (on phones they stack in the same order)
+    # Each day: all 6 meal cards in time order, same size, always visible
     for day, chart in plan["days"].items():
-        with st.expander(f"📅 Day {day}", expanded=(day == 1)):
-            meals = [m for m, items in chart.items() if items]
-            for start in range(0, len(meals), 2):
-                cols = st.columns(2)
-                for col, meal in zip(cols, meals[start:start + 2]):
-                    with col:
-                        target = plan["meal_targets"][meal]
-                        ideas = [(r["name"], r["total"]["kcal"])
-                                 for r in ideas_for_meal(meal, target, disease, goal)]
-                        meal_card(meal, MEAL_TIMES[meal], chart[meal], target=target,
-                                  actual=meal_kcal(chart[meal]), share=MEAL_SHARES[meal], ideas=ideas)
+        st.markdown(f'<div class="day-title">📅 Day {day}</div>', unsafe_allow_html=True)
+        cards = []
+        for meal, items in chart.items():
+            if not items:
+                continue
+            target = plan["meal_targets"][meal]
+            ideas = [(r["name"], r["total"]["kcal"]) for r in ideas_for_meal(meal, target, disease, goal)]
+            cards.append(meal_card_html(meal, MEAL_TIMES[meal], items, target=target,
+                                        actual=meal_kcal(items), share=MEAL_SHARES[meal], ideas=ideas))
+        meal_grid(cards)
 
-    with st.container(border=True):
+    with st.container(border=True, key="tips_box"):
         st.markdown("**💡 Tips for this condition**")
         for tip in plan["tips"]:
             st.markdown(f"- {tip}")
@@ -520,12 +570,14 @@ child_pg = st.Page(child_page, title="Child Growth", icon="👶", url_path="chil
 food_pg = st.Page(food_page, title="Food Database", icon="🍛", url_path="foods")
 recipe_pg = st.Page(recipe_page, title="Recipe Analyzer", icon="🧾", url_path="recipe")
 library_pg = st.Page(library_page, title="Recipe Library", icon="🥗", url_path="recipes")
+contact_pg = st.Page(contact_page, title="Contact us", icon="✉️", url_path="contact")
+exchange_pg = st.Page(exchange_page, title="Exchange List", icon="📚", url_path="exchange-list")
 diet_pg = st.Page(diet_page, title="Diet Chart", icon="📋", url_path="diet-chart")
 
 # The menu sits at the top, like a website. Pages are grouped into small drop-down lists.
-page = st.navigation({"": [home_pg, diet_pg],
-                      "Calculators": [bmi_pg, calories_pg, ideal_pg, protein_pg, child_pg],
-                      "Food": [food_pg, library_pg, recipe_pg]},
+page = st.navigation({"Calculators": [bmi_pg, calories_pg, ideal_pg, protein_pg, child_pg],
+                      "Food": [food_pg, exchange_pg, library_pg, recipe_pg],
+                      "": [home_pg, diet_pg, contact_pg]},
                      position="top")
 page.run()
 save_details_to_url()

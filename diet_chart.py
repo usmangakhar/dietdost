@@ -1,13 +1,14 @@
 # diet_chart.py
 # Diet chart generator using the EXCHANGE LIST method. Logic only, no Streamlit.
-# TODO: verify with teacher (exchange values, disease rules, food lists and meal split
-#       are textbook estimates)
+# Exchange values and portions come from Awish's list (UCSF Food Exchange Lists, ADA 2008),
+# see exchange_list.py. Pakistani foods that are not in that list are marked "to be checked".
+# TODO: verify with teacher (disease rules and which groups go in which meal)
 import math
 from fractions import Fraction
 
 # ---- 1. Exchange lists: read from data/exchange_groups.csv and data/exchange_foods.csv ----
 # (see exchange_list.py). To use Awish's UAF list, only those CSV files change.
-from exchange_list import EXCHANGES, EXCHANGE_FOODS, foods_for
+from exchange_list import EXCHANGES, EXCHANGE_FOODS, foods_for, SOURCE
 
 # Old name kept for other files: {"Milk": [(amount, singular, plural), ...], ...}
 EXAMPLES = {}
@@ -36,7 +37,8 @@ DISEASES = {
     "Kidney disease (not on dialysis)": {"carbs": None, "protein": None, "fat": 30, "extra_kcal": 0,
                       "protein_per_kg": 0.7,   # middle of 0.6 to 0.8 g/kg
                       "avoid": ["banana", "kela", "aloo", "tamatar", "khajoor", "almonds", "peanuts",
-                                "daal", "palak", "amrood", "kinnow", "bhindi"],
+                                "daal", "palak", "amrood", "kinnow", "bhindi", "orange", "mango",
+                                "walnut", "pistachio", "chanay", "rajma", "saag", "matar", "anaar"],
                       "tips": ["Protein is limited to about 0.6 to 0.8 g per kg; at least half "
                                "should come from milk, egg, chicken or fish.",
                                "Limit salt, and high-potassium foods like banana, aloo, tamatar and palak.",
@@ -69,9 +71,9 @@ MEAL_TIMES = {"Breakfast": "8:00 AM", "Snack 1": "11:00 AM", "Lunch": "1:30 PM",
 MEAL_GROUPS = {
     "Breakfast": ["Milk", "Fruit", "Starch", "Meat", "Fat", "Sugar"],
     "Snack 1":   ["Fruit", "Milk", "Starch", "Fat", "Sugar"],
-    "Lunch":     ["Vegetable", "Starch", "Meat", "Fat"],
+    "Lunch":     ["Vegetable", "Starch", "Lentils", "Meat", "Fat"],
     "Snack 2":   ["Fruit", "Milk", "Starch", "Sugar"],
-    "Dinner":    ["Vegetable", "Starch", "Meat", "Fat"],
+    "Dinner":    ["Vegetable", "Starch", "Lentils", "Meat", "Fat"],
     "Snack 3":   ["Milk", "Fruit"],          # light, before sleep
 }
 
@@ -122,6 +124,9 @@ def calculate_exchanges(grams, disease="Healthy adult", kcal=None):
           "Fruit": 3 + int(extra // 700)}
     if disease.startswith("Pregnancy"):
         ex["Milk"] = 3                                 # more calcium
+    # Daal is a daily Pakistani food: 1 serving of beans/lentils (2 for big diets).
+    # In the list it counts as 1 starch + 1 lean meat, so starch and meat below get less.
+    ex["Lentils"] = 2 if (kcal or 2000) >= 2600 else 1
     ex["Starch"] = max(round((grams["carbs"] - _sum(ex, "carbs")) / EXCHANGES["Starch"]["carbs"]), 0)
     ex["Meat"] = max(round((grams["protein"] - _sum(ex, "protein")) / EXCHANGES["Meat"]["protein"]), 0)
     ex["Fat"] = max(round((grams["fat"] - _sum(ex, "fat")) / EXCHANGES["Fat"]["fat"]), 0)
@@ -236,12 +241,14 @@ def portion_text(group, count, example):
 def examples_for(group, meal, disease):
     """Example foods for a group, without the foods this disease should avoid."""
     avoid = DISEASES[disease]["avoid"]
-    options = foods_for(group, meal)
-    ok = [e for e in options if not any(word in e[1].lower() for word in avoid)]
-    return ok or options
+    def allowed(options):
+        return [e for e in options if not any(word in e[1].lower() for word in avoid)]
+    # Foods for this meal first; if the condition rules them all out, any food of the group
+    # that the condition allows (never a food from its avoid list)
+    return allowed(foods_for(group, meal)) or allowed(foods_for(group)) or foods_for(group, meal)
 
 
-GROUP_ORDER = ["Milk", "Starch", "Meat", "Vegetable", "Fruit", "Fat", "Sugar"]
+GROUP_ORDER = ["Milk", "Starch", "Lentils", "Meat", "Vegetable", "Fruit", "Fat", "Sugar"]
 
 
 def build_chart(exchanges, day=1, disease="Healthy adult", kcal=None):
@@ -303,7 +310,9 @@ def make_diet_plan(tdee, goal, disease, days=1, weight_kg=None, gender=None, age
         "totals": totals,
         "days": {d: build_chart(exchanges, d, disease, kcal) for d in range(1, days + 1)},
         "meal_targets": meal_targets(kcal),
-        "tips": DISEASES[disease]["tips"],
+        "tips": DISEASES[disease]["tips"] + ["Milk and yogurt in this chart are low-fat (the list's best "
+                                              "choice). Meat is lean and skinless."],
+        "source": SOURCE,
         "disease": disease,
         "goal": goal,
     }

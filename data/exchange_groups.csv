@@ -1,8 +1,13 @@
-group,carbs_g,protein_g,fat_g,kcal,note,source
-Milk,12,8,5,120,Low-fat milk,Textbook estimate - replace with Awish's list
-Vegetable,5,2,0,25,Non-starchy vegetables,Textbook estimate - replace with Awish's list
-Fruit,15,0,0,60,,Textbook estimate - replace with Awish's list
-Starch,15,3,1,80,"Bread, cereals, rice, daal",Textbook estimate - replace with Awish's list
-Meat,0,7,5,75,Medium-fat meat,Textbook estimate - replace with Awish's list
-Fat,0,0,5,45,,Textbook estimate - replace with Awish's list
-Sugar,15,0,0,60,Low-protein energy foods (kidney diet only),Textbook estimate - replace with Awish's list
+group,label,carbs_g,protein_g,fat_g,kcal,used_in_chart,note,source
+Starch,Starch,15,3,1,80,yes,List gives 0-1 g fat; app uses 1 g,UCSF Food Exchange Lists (ADA 2008)
+Lentils,"Beans, peas and lentils",15,7,1.5,125,yes,List gives 0-3 g fat; app uses 1.5 g. Counts as 1 starch + 1 lean meat,UCSF Food Exchange Lists (ADA 2008)
+Fruit,Fruit,15,0,0,60,yes,,UCSF Food Exchange Lists (ADA 2008)
+Milk,Milk (fat-free / low-fat),15,8,1,100,yes,Best choice. List gives 0-3 g fat; app uses 1 g (fits 100 kcal),UCSF Food Exchange Lists (ADA 2008)
+Milk (reduced-fat),Milk (reduced-fat 2%),15,8,5,120,no,,UCSF Food Exchange Lists (ADA 2008)
+Milk (whole),Milk (whole),15,8,8,160,no,Limit use: high in saturated fat,UCSF Food Exchange Lists (ADA 2008)
+Vegetable,Non-starchy vegetables,5,2,0,25,yes,1/2 cup cooked or 1 cup raw,UCSF Food Exchange Lists (ADA 2008)
+Meat,Meat (lean),0,7,1.5,45,yes,Good choice. List gives 0-3 g fat; app uses 1.5 g,UCSF Food Exchange Lists (ADA 2008)
+Meat (medium-fat),Meat (medium-fat),0,7,5,75,no,List gives 4-7 g fat; app uses 5 g,UCSF Food Exchange Lists (ADA 2008)
+Meat (high-fat),Meat (high-fat),0,7,8,100,no,Limit use. List gives 8 or more g fat,UCSF Food Exchange Lists (ADA 2008)
+Fat,Fat,0,0,5,45,yes,,UCSF Food Exchange Lists (ADA 2008)
+Sugar,"Sweets (honey, jam, sugar)",15,0,0,60,yes,List gives 15 g carb only; 60 kcal = 15 g x 4. Kidney diet only,UCSF Food Exchange Lists (ADA 2008)

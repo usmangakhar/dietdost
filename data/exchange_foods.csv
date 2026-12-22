@@ -1,36 +1,57 @@
-group,amount,singular,plural,when
-Milk,1,cup milk (240 ml),cups milk (240 ml each),any
-Milk,1,cup dahi,cups dahi,any
-Milk,1,cup lassi (no sugar),cups lassi (no sugar),any
-Vegetable,1/2,cup cooked sabzi,cups cooked sabzi,any
-Vegetable,1,"cup salad (kheera, tamatar)","cups salad (kheera, tamatar)",any
-Vegetable,1/2,cup cooked palak,cups cooked palak,any
-Vegetable,1/2,cup cooked bhindi,cups cooked bhindi,any
-Vegetable,1/2,cup cooked lauki,cups cooked lauki,any
-Vegetable,1,cup kheera salad,cups kheera salad,any
-Vegetable,1/2,cup cooked gobhi,cups cooked gobhi,any
-Fruit,1,small apple,small apples,any
-Fruit,1,small banana (kela),small bananas (kela),any
-Fruit,1,small amrood,small amroods,any
-Fruit,1,kinnow,kinnows,any
-Fruit,1,cup tarbooz,cups tarbooz,any
-Fruit,2,khajoor,khajoor,any
-Fruit,1,small nashpati (pear),small nashpati (pears),any
-Starch,1,small roti (30 g),small roti (30 g each),any
-Starch,1/3,cup boiled rice,cups boiled rice,not_breakfast
-Starch,1,slice bread,slices bread,any
-Starch,1/2,cup cooked daal,cups cooked daal,not_breakfast
-Starch,1,small boiled aloo,small boiled aloo,not_breakfast
-Starch,1/2,cup daliya (oats),cups daliya (oats),breakfast
-Meat,30,g cooked chicken,g cooked chicken,any
-Meat,1,egg,eggs,any
-Meat,30,g fish,g fish,any
-Meat,30,g mutton or beef,g mutton or beef,any
-Meat,30,g paneer,g paneer,any
-Fat,1,tsp oil or ghee,tsp oil or ghee,any
-Fat,6,almonds,almonds,any
-Fat,10,peanuts,peanuts,any
-Sugar,1/2,cup cooked sabudana,cups cooked sabudana,any
-Sugar,1,tbsp honey,tbsp honey,any
-Sugar,3,tsp sugar (in chai or sharbat),tsp sugar (in chai or sharbat),any
-Sugar,1,tbsp jam,tbsp jam,any
+group,amount,singular,plural,when,source
+Starch,1,small chapatti / roti (6 inches),small chapatti / roti (6 inches each),any,list
+Starch,1,slice bread,slices bread,breakfast;snack,list
+Starch,1/2,cup cooked daliya (bulgur),cups cooked daliya (bulgur),breakfast,list
+Starch,1/2,cup cooked oats (oatmeal),cups cooked oats (oatmeal),breakfast,list
+Starch,1/3,cup cooked rice (chawal),cups cooked rice (chawal),main,list
+Starch,1/4,naan (8 x 2 inches),naan (8 x 2 inches),main,list
+Starch,1/2,cup boiled aloo (potato),cups boiled aloo (potato),main,list
+Starch,1/2,cup cooked matar (green peas),cups cooked matar (green peas),main,list
+Starch,6,saltine crackers,saltine crackers,snack,list
+Lentils,1/2,cup cooked daal (masoor / moong),cups cooked daal (masoor / moong),main,list
+Lentils,1/2,cup cooked chanay (garbanzo),cups cooked chanay (garbanzo),main,list
+Lentils,1/2,cup cooked rajma / lobia (beans),cups cooked rajma / lobia (beans),main,list
+Lentils,1/2,cup cooked daal mash (black gram),cups cooked daal mash (black gram),main,USDA FoodData Central: mungo beans boiled (1/2 cup = 90 g: 94 kcal / 16.5 g carbs / 6.8 g protein)
+Fruit,1,small apple (saib),small apples (saib),any,list
+Fruit,1/2,large banana (kela),large bananas (kela),any,list
+Fruit,1,small orange,small oranges,any,list
+Fruit,1/2,small mango (aam),small mangoes (aam),any,list
+Fruit,3,dates (khajoor),dates (khajoor),any,list
+Fruit,1/2,large pear (nashpati),large pears (nashpati),any,list
+Fruit,1 1/4,cups tarbooz (watermelon),cups tarbooz (watermelon),any,list
+Fruit,17,small grapes (angoor),small grapes (angoor),any,list
+Fruit,1,cup papaya (papita),cups papaya (papita),any,list
+Fruit,2,small amrood (guava; about 55 g),small amroods (guava; about 55 g each),any,USDA FoodData Central: guava raw (110 g: 75 kcal / 15.7 g carbs)
+Fruit,2,small kinnow,small kinnows (8 oz together),any,Exchange list: tangerines small 2 (8 oz) (kinnow is a mandarin like tangerine)
+Fruit,1/2,cup anaar (pomegranate seeds),cups anaar (pomegranate seeds),any,USDA FoodData Central: pomegranate raw (1/2 cup = 87 g: 72 kcal / 16.3 g carbs)
+Milk,1,cup low-fat milk (doodh),cups low-fat milk (doodh),any,list
+Milk,2/3,cup plain fat-free dahi (yogurt),cups plain fat-free dahi (yogurt),any,list
+Milk,1,cup chaach / lassi (fat-free buttermilk; no sugar),cups chaach / lassi (fat-free buttermilk; no sugar),any,list
+Vegetable,1/2,cup cooked bhindi (okra),cups cooked bhindi (okra),main,list
+Vegetable,1/2,cup cooked palak (spinach),cups cooked palak (spinach),main,list
+Vegetable,1/2,cup cooked gobhi (cauliflower),cups cooked gobhi (cauliflower),main,list
+Vegetable,1/2,cup cooked lauki (bottle gourd),cups cooked lauki (bottle gourd),main,list
+Vegetable,1/2,cup cooked baingan (eggplant),cups cooked baingan (eggplant),main,list
+Vegetable,1/2,cup cooked saag (mustard greens),cups cooked saag (mustard greens),main,list
+Vegetable,1/2,cup cooked shaljam (turnip),cups cooked shaljam (turnip),main,list
+Vegetable,1,cup kheera salad (cucumber),cups kheera salad (cucumber),any,list
+Vegetable,1,cup salad (kheera; tamatar; gajar),cups salad (kheera; tamatar; gajar),any,list
+Vegetable,1/2,cup cooked band gobhi (cabbage),cups cooked band gobhi (cabbage),main,list
+Meat,30,g skinless chicken (1 oz),g skinless chicken,any,list
+Meat,30,g fish (1 oz),g fish,main,list
+Meat,30,g lean mutton (1 oz),g lean mutton,main,list
+Meat,30,g lean beef (1 oz),g lean beef,main,list
+Meat,2,egg whites,egg whites,breakfast;snack,list
+Meat,1/4,cup cottage cheese,cups cottage cheese,breakfast;snack,list
+Fat,1,tsp cooking oil,tsp cooking oil,main,list
+Fat,6,almonds (badam),almonds (badam),breakfast;snack,list
+Fat,10,peanuts (moongphali),peanuts (moongphali),breakfast;snack,list
+Fat,4,walnut halves (akhrot),walnut halves (akhrot),breakfast;snack,list
+Fat,16,pistachios (pista),pistachios (pista),breakfast;snack,list
+Fat,1,tsp butter (makhan),tsp butter (makhan),breakfast,list
+Fat,1,tsp desi ghee (about 5 g),tsp desi ghee (about 5 g each),main,USDA FoodData Central: butter oil anhydrous / ghee (5 g: 44 kcal / 5 g fat)
+Sugar,1,tbsp honey (shehad),tbsp honey (shehad),any,list
+Sugar,1,tbsp jam,tbsp jam,breakfast;snack,list
+Sugar,1,tbsp sugar (in chai or sharbat),tbsp sugar (in chai or sharbat),any,list
+Sugar,3,pieces hard candy,pieces hard candy,snack,list
+Starch,17,g dry sabudana (about 2 tbsp),g dry sabudana (about 2 tbsp),snack,USDA FoodData Central: tapioca pearl dry (17 g: 61 kcal / 15 g carbs)

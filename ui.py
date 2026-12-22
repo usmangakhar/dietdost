@@ -1,7 +1,7 @@
 # ui.py
 # Small helper functions that draw nice HTML pieces. UI only, no math here.
 import streamlit as st
-from about import APP_NAME, AUTHOR, LINKEDIN_URL, CONTACT_EMAIL   # maker details live in about.py
+from about import APP_NAME, AUTHOR, AUTHOR_ROLE, LINKEDIN_URL, CONTACT_EMAIL   # maker details live in about.py
 
 # Colour for each result word (green = good, orange = watch, red = problem)
 STATUS_COLORS = {
@@ -29,20 +29,38 @@ def page_header(icon, title, subtitle):
     </div>""", unsafe_allow_html=True)
 
 
-def result_card(label, value, unit="", status=None, hint="", accent="green"):
-    """A card that shows one result, with an optional coloured badge.
-    accent = colour of the line on top: green, blue, orange, red, purple, amber."""
+def card(label, value, unit="", status=None, hint="", accent="green"):
+    """HTML for one result card, with an optional coloured badge.
+    accent = colour of the line on the left: green, blue, orange, red, purple, amber."""
     badge = ""
     if status:
         color = STATUS_COLORS.get(status, "blue")
         badge = f'<span class="badge {color}">{status}</span>'
-    st.markdown(f"""
-    <div class="result-card accent-{accent}">
+    return f"""<div class="result-card accent-{accent}">
       <div class="label">{label}</div>
       <div class="value">{value}<span class="unit"> {unit}</span></div>
       {badge}
       <div class="hint">{hint}</div>
-    </div>""", unsafe_allow_html=True)
+    </div>"""
+
+
+def result_card(*args, **kwargs):
+    """One card on its own."""
+    st.markdown(card(*args, **kwargs), unsafe_allow_html=True)
+
+
+def _one_line(html):
+    """Remove line breaks and indents, so Markdown never turns our HTML into a code block."""
+    return "".join(line.strip() for line in html.splitlines())
+
+
+def card_row(cards, widths=None):
+    """Several cards side by side, all the SAME height (a CSS grid). cards = [card(...), ...]
+    widths = e.g. "1fr 2fr" to make the second card twice as wide."""
+    columns = widths or f"repeat({len(cards)}, minmax(0, 1fr))"
+    html = "".join(_one_line(c) for c in cards)
+    st.markdown(f'<div class="card-row" style="--grid:{columns}">{html}</div>',
+                unsafe_allow_html=True)
 
 
 def feature_card(icon, title, text, page):
@@ -54,23 +72,22 @@ def feature_card(icon, title, text, page):
         st.page_link(page, label="Open →")
 
 
-def bmi_bar(bmi, cutoffs):
+def bmi_bar_html(bmi, cutoffs):
     """Coloured bar (BMI 15 to 40) with a marker. cutoffs = [18.5, 23, 25] or [18.5, 25, 30]."""
     def pos(value):                                  # BMI -> % along the bar
-        return min(max((value - 15) / 25 * 100, 0), 100)
+        return round(min(max((value - 15) / 25 * 100, 0), 100), 1)
     a, b, c = (pos(x) for x in cutoffs)
-    st.markdown(f"""
-    <div class="bmi-bar" style="background: linear-gradient(90deg,
+    labels = "".join(f'<span style="left:{pos(x)}%">{x:g}</span>' for x in cutoffs)
+    return f"""<div class="bmi-bar" style="background: linear-gradient(90deg,
         #60a5fa 0%, #60a5fa {a}%, #22c55e {a}%, #22c55e {b}%,
         #f97316 {b}%, #f97316 {c}%, #ef4444 {c}%, #ef4444 100%);">
       <div class="marker" style="left:{pos(bmi)}%"></div>
     </div>
-    <div class="bmi-labels"><span>15</span><span>{cutoffs[0]}</span><span>{cutoffs[1]}</span><span>{cutoffs[2]}</span><span>40</span></div>
-    """, unsafe_allow_html=True)
+    <div class="bmi-labels"><span class="first">15</span>{labels}<span class="last">40</span></div>"""
 
 
 # Colour for each exchange group (same colours as the PDF)
-GROUP_CLASS = {"Milk": "blue", "Vegetable": "green", "Fruit": "orange",
+GROUP_CLASS = {"Milk": "blue", "Vegetable": "green", "Fruit": "orange", "Lentils": "brown",
                "Starch": "amber", "Meat": "red", "Fat": "purple", "Sugar": "pink"}
 MEAL_ICONS = {"Breakfast": "🌅", "Snack 1": "🍎", "Lunch": "🍛",
               "Snack 2": "☕", "Dinner": "🍲", "Snack 3": "🌙"}
@@ -84,12 +101,18 @@ def exchange_pills(exchanges):
     st.markdown(f'<div class="pill-row">{pills}</div>', unsafe_allow_html=True)
 
 
+def meal_grid(cards_html):
+    """All meal cards of one day in a grid: same width and same height for every card."""
+    html = "".join(_one_line(c) for c in cards_html)
+    st.markdown(f'<div class="meal-grid">{html}</div>', unsafe_allow_html=True)
+
+
 def meal_card_html(meal, time, items, target=None, actual=None, share=None, ideas=None):
     """HTML for one meal card. items = [{"count": 2, "group": "Starch", "portion": "..."}]
     target/actual = kcal for this meal, share = % of the day, ideas = [(recipe name, kcal), ...]"""
     rows = "".join(
         f'<div class="meal-item"><span class="dot {GROUP_CLASS[it["group"]]}"></span>'
-        f'<b>{it["count"]}&nbsp;{it["group"]}</b><span class="ex">{it["portion"]}</span></div>'
+        f'<b>{it["count"]} {it["group"]}</b><span class="ex">{it["portion"]}</span></div>'
         for it in items)
     goal = ""
     if target is not None:
@@ -133,22 +156,43 @@ def site_footer(pages):
         c1, c2, c3 = st.columns([1.3, 1, 1.3])
         with c1:
             st.markdown(f'''<div class="foot-brand">SmartDiet<span>PK</span></div>
-            <div class="foot-small">Smart nutrition helper for Pakistani students.<br>
-            Calculators, Pakistani foods and diet charts in one place.</div>
+            <div class="foot-small">Smart nutrition helper for Pakistani students.</div>
+            <div class="foot-about">Made for nutrition students in Pakistan. Work out BMI, BMR and daily
+            calories, look up Pakistani foods in grams or pieces, analyse recipes, and build a 6-meal
+            diet chart with the exchange list method, then download it as a PDF.</div>
+            <div class="foot-chips"><span>BMI &amp; BMR</span><span>Exchange lists</span>
+            <span>Pakistani foods</span><span>Diet chart PDF</span></div>
             <div class="disclaimer">⚠️ For learning only, not medical advice.</div>''',
                         unsafe_allow_html=True)
         with c2:
             st.markdown('<div class="foot-head">Quick links</div>', unsafe_allow_html=True)
-            for page, label in pages:
-                st.page_link(page, label=label)
+            with st.container(key="quick_links"):
+                for page, label in pages:
+                    st.page_link(page, label=label)
         with c3:
             st.markdown('<div class="foot-head">Contact the maker</div>', unsafe_allow_html=True)
-            rows = [("👤", f"<b>{AUTHOR}</b>")]
+            links = []
             if LINKEDIN_URL:
-                rows.append(("in", f'<a href="{LINKEDIN_URL}" target="_blank">LinkedIn profile</a>'))
+                links.append(f'<a class="contact" href="{LINKEDIN_URL}" target="_blank">'
+                             f'<span class="c-icon">in</span>LinkedIn</a>')
             if CONTACT_EMAIL:
-                rows.append(("@", f'<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>'))
-            st.markdown("".join(f'<div class="contact"><span class="c-icon">{i}</span>{t}</div>'
-                                for i, t in rows), unsafe_allow_html=True)
-        st.markdown(f'<div class="copyright">© 2026 {APP_NAME} · Made with 🧡 by <b>{AUTHOR}</b> in Pakistan</div>',
+                links.append(f'<a class="contact" href="mailto:{CONTACT_EMAIL}">'
+                             f'<span class="c-icon">@</span>{CONTACT_EMAIL}</a>')
+            st.markdown(f'''<div class="maker-name">{AUTHOR}</div>
+                <div class="maker-role">{AUTHOR_ROLE}</div>
+                {"".join(links)}''', unsafe_allow_html=True)
+        st.markdown(f'<div class="copyright">© 2026 {APP_NAME} · Made by <b>{AUTHOR}</b> in Pakistan</div>',
                     unsafe_allow_html=True)
+
+
+# Food icons that float slowly behind every page (pure CSS, they never block clicks)
+FLOAT_FOODS = ["🍎", "🥕", "🥦", "🍌", "🥛", "🍚", "🥚", "🍉", "🥗", "🌾", "🍋", "🫘", "🍇", "🥒",
+               "🍅", "🥑", "🍐", "🌽", "🧅", "🍊"]
+
+
+def moving_background():
+    spans = "".join(
+        f'<span style="left:{(i * 37) % 97}%; animation-delay:-{(i * 3.7) % 30:.1f}s; '
+        f'animation-duration:{26 + (i * 5) % 14}s; font-size:{1.6 + (i % 4) * 0.5:.1f}rem">{food}</span>'
+        for i, food in enumerate(FLOAT_FOODS))
+    st.markdown(f'<div class="food-bg" aria-hidden="true">{spans}</div>', unsafe_allow_html=True)

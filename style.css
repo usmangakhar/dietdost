@@ -11,12 +11,29 @@
 .stApp *:not([data-testid="stIconMaterial"]) { font-family: 'Poppins', sans-serif; }
 
 /* Page width and spacing */
-.block-container { max-width: 1120px; padding-top: 4.5rem; padding-bottom: 2rem; }
+.block-container { max-width: 1440px; padding: 5.5rem 3rem 2rem; }   /* wide pages, less white space */
 footer { visibility: hidden; }   /* hide Streamlit's own footer */
 
 /* ---------- Top menu ---------- */
 header[data-testid="stHeader"] { background: white; border-bottom: 1px solid var(--line);
-                                 box-shadow: 0 2px 12px rgba(0,0,0,0.03); }
+                                 box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 4.2rem; }
+/* Menu in the middle of the bar, big round buttons */
+[data-testid="stToolbar"] > div { width: 100%; }
+nav[data-testid="stTopNav"] { flex: 1; justify-content: center; gap: 0.4rem; }
+[data-testid="stTopNavLink"], [data-testid="stTopNavSection"] {
+  padding: 0.55rem 1.3rem !important; border-radius: 999px !important; transition: background 0.15s, color 0.15s;
+}
+[data-testid="stTopNavLink"] p, [data-testid="stTopNavSection"] p {
+  font-size: 1rem !important; font-weight: 600 !important; color: var(--ink);
+}
+[data-testid="stTopNavLink"]:hover, [data-testid="stTopNavSection"]:hover { background: var(--orange) !important; }
+[data-testid="stTopNavLink"]:hover p, [data-testid="stTopNavSection"]:hover p,
+[data-testid="stTopNavSection"]:hover svg { color: white !important; fill: white; }
+[data-testid="stTopNavLink"][aria-current="page"] { background: var(--orange) !important;
+  box-shadow: 0 6px 16px rgba(255,87,34,0.3); }
+[data-testid="stTopNavLink"][aria-current="page"] p { color: white !important; }
+[data-testid="stTopNavLink"]:active, [data-testid="stTopNavSection"]:active { transform: scale(0.97); }
+[data-testid="stHeaderLogo"] { height: 2.4rem !important; }
 
 /* ---------- Section headings: "HOW <orange>IT</orange> WORKS" ---------- */
 .sec-title { text-align: center; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; color: var(--ink);
@@ -233,12 +250,9 @@ header[data-testid="stHeader"] { background: white; border-bottom: 1px solid var
 .bmi-bar .marker { position: absolute; top: -6px; width: 6px; height: 26px; margin-left: -3px;
                    background: var(--ink); border-radius: 3px; border: 2px solid white; }
 .bmi-labels { position: relative; height: 1.2rem; color: #9a9a9a; font-size: 0.75rem; margin-top: 0.3rem; }
-.bmi-labels span { position: absolute; }
-.bmi-labels span:nth-child(1) { left: 0; }
-.bmi-labels span:nth-child(2) { left: 14%; transform: translateX(-50%); }
-.bmi-labels span:nth-child(3) { left: 40%; transform: translateX(-50%); }
-.bmi-labels span:nth-child(4) { left: 60%; transform: translateX(-50%); }
-.bmi-labels span:nth-child(5) { right: 0; }
+.bmi-labels span { position: absolute; transform: translateX(-50%); }
+.bmi-labels span.first { left: 0; transform: none; }
+.bmi-labels span.last { right: 0; transform: none; }
 
 /* ---------- Inputs: rounded, orange ring when typing ---------- */
 .stApp input, .stApp [data-baseweb="select"] > div { border-radius: 12px !important; }
@@ -316,3 +330,102 @@ header[data-testid="stHeader"] { background: white; border-bottom: 1px solid var
 .tag.check { border-color: #ffb300; color: #8d6e00; background: #fff8e1; }
 .chain { background: var(--cream); border-radius: 14px; padding: 0.7rem 1rem; font-size: 0.9rem; margin-bottom: 1rem; }
 .chain b { color: var(--orange); }
+
+
+/* ===== Equal-size cards: card_row() puts cards in a grid, so every card has the same height ===== */
+.card-row { display: grid; grid-template-columns: var(--grid); gap: 1rem; margin-bottom: 1rem; align-items: stretch; }
+.card-row .result-card { margin-bottom: 0; height: 100%; box-sizing: border-box; }
+@media (max-width: 900px) { .card-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .card-row { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== Boxes with a title ("Your details", "Add an ingredient") ===== */
+.box-title { font-weight: 800; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.04em;
+             color: var(--ink); margin-bottom: 0.2rem; }
+.st-key-details { background: var(--cream) !important; border-color: var(--line) !important; }
+.st-key-details [data-testid="stNumberInput"] input, .st-key-details [data-baseweb="select"] > div {
+  background: white !important; font-size: 1rem; font-weight: 600; }
+.st-key-details label p { font-weight: 600; color: var(--ink); }
+.stApp [data-baseweb="input"]:hover, .stApp [data-baseweb="select"] > div:hover { border-color: var(--orange) !important; }
+.st-key-add_box { background: var(--cream) !important; }
+
+/* ===== Exchange pills: all the same size ===== */
+.pill-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.7rem; }
+.pill { justify-content: center; border-radius: 16px; padding: 0.8rem 0.6rem; }
+
+/* ===== Meal cards: same size, rows lined up in columns ===== */
+.day-title { font-weight: 800; font-size: 1.15rem; text-transform: uppercase; color: var(--ink);
+             margin: 1.4rem 0 0.8rem; padding-left: 0.8rem; border-left: 5px solid var(--orange); }
+.meal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 1rem; }
+.meal-grid .meal-card { margin: 0; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
+.meal-grid .ideas { margin-top: auto; }      /* recipe ideas sit at the bottom of every card */
+@media (max-width: 1000px) { .meal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px)  { .meal-grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; } }
+.meal-item { display: grid; grid-template-columns: 12px 112px 1fr; align-items: center; gap: 0.5rem; }
+.meal-item .ex { text-align: right; }
+
+/* ===== Footer: name on its own, links as buttons, quick links centred ===== */
+.maker-name { font-weight: 800; font-size: 1.05rem; color: var(--ink); }
+.maker-role { color: var(--grey); font-size: 0.8rem; margin-bottom: 0.5rem; }
+a.contact { display: flex; align-items: center; gap: 0.6rem; margin: 0.4rem 0; font-size: 0.85rem;
+            color: var(--ink) !important; text-decoration: none; padding: 0.3rem 0.8rem 0.3rem 0.3rem;
+            border-radius: 999px; width: fit-content; transition: background 0.15s; }
+a.contact:hover { background: var(--cream); color: var(--orange) !important; }
+.st-key-quick_links { gap: 0.35rem; }
+.st-key-quick_links [data-testid="stElementContainer"] { width: 200px !important; }
+.st-key-quick_links [data-testid="stPageLink"] a { display: flex; justify-content: center; width: 200px;
+  padding: 0.35rem 0 !important; border-radius: 999px; border: 1px solid var(--line); }
+.st-key-quick_links [data-testid="stPageLink"] a:hover { background: var(--orange); border-color: var(--orange); }
+.st-key-quick_links [data-testid="stPageLink"] a:hover p { color: white !important; }
+.st-key-quick_links [data-testid="stIconEmoji"] { display: none; }
+
+/* ===== Recipe analyzer table ===== */
+[data-testid="stDataFrame"] { border: 1px solid var(--line); }
+
+/* Beans, peas and lentils (daal) */
+.pill.brown { background: #efebe9; color: #6d4c41; }
+.dot.brown { background: #8d6e63; }
+.src { display: inline-block; font-size: 0.7rem; font-weight: 700; border-radius: 999px; padding: 0.05rem 0.55rem; }
+.src.ok { background: #e8f5e9; color: #2e7d32; }
+.src.check { background: #fff8e1; color: #8d6e00; border: 1px solid #ffe08a; }
+
+/* ===== Footer v2: text quick links, longer about text ===== */
+.foot-about { color: var(--grey); font-size: 0.82rem; line-height: 1.6; margin: 0.6rem 0; max-width: 420px; }
+.foot-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+.foot-chips span { background: var(--cream); color: var(--orange); font-size: 0.72rem; font-weight: 600;
+                   padding: 0.2rem 0.7rem; border-radius: 999px; }
+.maker-role { color: var(--orange) !important; font-weight: 600; font-size: 0.85rem !important; }
+.st-key-quick_links { gap: 0.9rem !important; align-items: center; }
+.st-key-quick_links [data-testid="stElementContainer"] { width: auto !important; }
+.st-key-quick_links [data-testid="stPageLink"] a { width: auto !important; border: none !important;
+  background: none !important; padding: 0 !important; justify-content: center; }
+.st-key-quick_links [data-testid="stPageLink"] a p { color: var(--grey) !important; font-size: 0.9rem;
+  border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s; }
+.st-key-quick_links [data-testid="stPageLink"] a:hover p { color: var(--orange) !important;
+  border-bottom-color: var(--orange); }
+.foot-head { text-align: inherit; }
+[class*="st-key-site_footer"] [data-testid="stColumn"]:nth-child(2) .foot-head { text-align: center; }
+
+/* ===== Diet chart: space above the tips ===== */
+.st-key-tips_box { margin-top: 2rem; }
+
+/* ===== Contact page ===== */
+.contact-card { background: white; border: 1px solid var(--line); border-radius: 22px; padding: 1.6rem;
+                text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
+.contact-card .big { font-size: 2.2rem; }
+.contact-card a { color: var(--orange) !important; font-weight: 600; word-break: break-all; }
+
+/* ===== Moving food icons behind the pages ===== */
+.food-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.food-bg span { position: absolute; bottom: -4rem; opacity: 0.2; animation: float-up linear infinite; }
+@keyframes float-up {
+  from { transform: translateY(0) rotate(0deg); }
+  to   { transform: translateY(-120vh) rotate(40deg); }
+}
+[data-testid="stMain"] { position: relative; z-index: 1; }
+header[data-testid="stHeader"] { z-index: 990 !important; }
+[data-testid="stAppViewContainer"] { background: transparent; }
+@media (max-width: 640px) { .food-bg span:nth-child(n+8) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .food-bg span { animation: none; bottom: auto; top: 30%; } }
+[data-testid="stElementContainer"]:has(.food-bg) { margin-bottom: -1rem; }
+/* "Contact us" sits last in the top menu, after Food */
+[data-testid="stTopNav"] > div:has(a[href$="/contact"]) { order: 99 !important; }

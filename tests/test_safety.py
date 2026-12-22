@@ -295,3 +295,65 @@ def test_recipe_ideas_fit_the_meal_and_condition():
         assert "Main" in r["meals"]
         assert not why_not_suitable(r, "Diabetes (Type 2)", "Lose weight")
         assert abs(r["total"]["kcal"] - 450) <= 0.35 * 450
+
+
+# ---------- Database always matches foods.csv ----------
+def test_database_rebuilds_when_it_does_not_match_the_csv():
+    import sqlite3
+    from build_db import DB_FILE, database_is_current
+    search_foods("")                                   # makes sure it is built
+    assert database_is_current()
+    conn = sqlite3.connect(DB_FILE)                    # pretend the database is old
+    conn.execute("UPDATE meta SET value = 'old' WHERE key = 'csv_fingerprint'")
+    conn.execute("DELETE FROM foods WHERE name_en = 'Lettuce'")
+    conn.commit()
+    conn.close()
+    assert not database_is_current()
+    assert [f["name_en"] for f in search_foods("lettuce")] == ["Lettuce"]   # rebuilt by itself
+    assert database_is_current()
+
+
+# ---------- Awish's exchange list (UCSF / ADA 2008) ----------
+from exchange_list import ALL_GROUPS, EXCHANGE_FOODS, foods_for, not_in_list
+
+
+def test_exchange_values_match_the_list():
+    # carbs, protein, kcal per exchange, exactly as in the list
+    expected = {"Starch": (15, 3, 80), "Lentils": (15, 7, 125), "Fruit": (15, 0, 60),
+                "Milk": (15, 8, 100), "Vegetable": (5, 2, 25), "Meat": (0, 7, 45), "Fat": (0, 0, 45)}
+    for g, (c, p, k) in expected.items():
+        v = ALL_GROUPS[g]
+        assert (v["carbs"], v["protein"], v["kcal"]) == (c, p, k), g
+    assert ALL_GROUPS["Fat"]["fat"] == 5
+
+
+def test_every_food_has_a_trusted_source():
+    # Awish: foods missing from her list come from an authentic source (USDA), never a guess
+    for r in EXCHANGE_FOODS:
+        assert r["source"] == "list" or r["source"].startswith(("USDA", "Exchange list")), r
+
+
+def test_missing_foods_were_added_with_source():
+    names = " ".join(r["singular"] for r in not_in_list())
+    for word in ["daal mash", "amrood", "kinnow", "anaar", "desi ghee", "sabudana"]:
+        assert word in names
+    assert all(r["usable"] for r in not_in_list())
+
+
+def test_both_bmr_formulas_feed_the_diet_chart():
+    from calculators import calculate_bmr
+    m = calculate_bmr(60, 165, 25, "Male", "Mifflin-St Jeor")
+    h = calculate_bmr(60, 165, 25, "Male", "Harris-Benedict")
+    assert (m, h) == (1511, 1542)
+    assert make_diet_plan(m * 1.2, "Keep weight", "Healthy adult")["kcal"] != \
+           make_diet_plan(h * 1.2, "Keep weight", "Healthy adult")["kcal"]
+
+
+def test_kidney_chart_has_no_lentils():
+    plan = make_diet_plan(2000, "Keep weight", "Kidney disease (not on dialysis)", weight_kg=70)
+    assert plan["exchanges"].get("Lentils", 0) == 0
+
+
+def test_mixed_number_portion_reads_right():
+    from fractions import Fraction
+    assert any(r["amount"] == Fraction(5, 4) for r in EXCHANGE_FOODS)
